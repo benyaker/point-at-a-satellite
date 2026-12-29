@@ -41,11 +41,12 @@ video,#sky{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cov
 /* Full screen: only the sky, the names and the compass */
 .clean #top,.clean #box,.clean #left,.clean #fix,.clean #settings{display:none}.clean #tools{padding-bottom:6px}
 #hint{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;margin:0;text-align:center;color:#fff;font:400 22px/1.2 var(--game);text-shadow:2px 2px 0 #0c1024,0 0 6px #0c1024;pointer-events:none;opacity:0;transition:opacity .3s}#hint.on{opacity:1}
-/* Picture and signal cards */
+/* Picture, signal and packet cards */
 dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;color:inherit;padding:18px 20px 22px}dialog::backdrop{background:rgba(12,16,36,.72)}
 dialog h2{font-size:34px;font-weight:400;line-height:1.05;margin:0 0 12px;overflow-wrap:anywhere}dialog p{margin:10px 0;overflow-wrap:anywhere}dialog a{color:#1c6470}dialog .main{width:100%;margin-bottom:4px;position:sticky;bottom:0}
 #art{position:relative;aspect-ratio:4/3;background:#10152c;border:3px solid var(--ink);border-radius:8px;overflow:hidden}#art img,#art canvas{position:absolute;inset:0;width:100%;height:100%}#art canvas{image-rendering:pixelated}#art img{object-fit:contain;background:#10152c}
-#scope{width:100%;height:150px;border:3px solid var(--ink);border-radius:8px;display:block}.tag{display:inline-block;background:var(--ink);color:#fff;text-shadow:1.5px 1.5px 0 #0c1024;border-radius:6px;padding:3px 10px;font-size:19px}
+#scope{width:100%;height:150px;border:3px solid var(--ink);border-radius:8px;display:block}#mail{display:grid;gap:10px;margin:12px 0;padding:0;list-style:none}#mail li{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px 12px;min-width:0}#mail p{margin:0}#mail .who{font:400 20px/1.15 var(--game);color:#20717d}#mail .words{font:400 23px/1.2 var(--game);margin:4px 0;overflow-wrap:anywhere;white-space:pre-line}#mail img{display:block;width:100%;border-radius:4px;background:#10152c;min-height:80px}#mail summary{font:400 18px/1.2 var(--game);padding:12px 0 4px;cursor:pointer}#mail code{font:13px/1.5 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--ink);color:#fff;text-shadow:1.5px 1.5px 0 #0c1024;border-radius:6px;padding:3px 10px;font-size:19px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-size:20px;font-weight:400}dt{color:var(--soft)}dd{margin:0;text-align:right}
 @media(prefers-reduced-motion:no-preference){dialog[open],#settings{animation:pop .16s steps(4)}@keyframes pop{from{transform:scale(.86)}}}
 @media(max-height:560px) and (orientation:landscape){#start{justify-content:flex-start}#title{padding-top:20px}#right{grid-auto-flow:column;align-items:end}#left{grid-auto-flow:column}#box{min-height:0}#more{min-height:0}#tools{padding-bottom:8px}}
@@ -64,7 +65,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-s
 <button class="main" id="go">Start camera</button>
 <p id="problem" class="bad" role="alert"></p>
 </div>
-<p class="small">Never point your phone or eyes at the sun, and stop walking while you use this. Your location and camera picture stay on this phone. Satellite lists come from CelesTrak, pictures from Wikimedia and lettering from Google Fonts.</p>
+<p class="small">Never point your phone or eyes at the sun, and stop walking while you use this. Your location and camera picture stay on this phone. Satellite lists come from CelesTrak, packets from SatNOGS volunteers, pictures from Wikimedia and lettering from Google Fonts.</p>
 </div>
 <div id="live" hidden>
 <video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Tap a satellite to see its picture."></canvas>
@@ -80,7 +81,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-s
 <p id="hint" role="status"></p>
 <div id="bottom" aria-live="off"><div id="tools"><div id="left" style="visibility:hidden">
 <button id="see"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM4 17l5-6 4 4 3-3 4 5"/></svg>Picture</button>
-<button id="signal"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-7 4 14 4-14 3 7h4"/></svg>Signal</button></div>
+<button id="signal"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-7 4 14 4-14 3 7h4"/></svg>Signal</button>
+<button id="packets"><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 7l9 7 9-7"/></svg>Packets</button></div>
 <div id="right"><button id="cancel" hidden>Cancel</button><button id="fix" hidden>Fix direction</button><canvas id="dial" tabindex="0" role="slider" aria-label="Compass" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div></div>
 <div id="box" class="paper"><p id="name"></p><div id="stats"><span><b>Up</b> <span id="sUp"></span></span><span><b>Facing</b> <span id="sWay"></span></span><span><b>Away</b> <span id="sFar"></span></span></div><p id="more"></p><p id="tip" class="small"></p></div></div>
 </div>
@@ -92,6 +94,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-s
 <label>Transmitter power (a guess)<select id="watts"><option value="0.1">0.1 W</option><option value="0.5">0.5 W</option><option value="1">1 W</option><option value="5">5 W</option><option value="10">10 W</option><option value="25">25 W</option></select></label>
 <p class="small">Voltage across 50 ohms from an ideal antenna with a clear view. A real antenna will differ. The satellite may not be sending right now. Frequencies from <a href="https://db.satnogs.org/" target="_blank" rel="noopener noreferrer">SatNOGS DB</a>, CC BY-SA 4.0, December 2026.</p></div>
 <button class="main" id="closeWave">Close</button></dialog>
+<dialog id="post" class="paper" aria-labelledby="postName"><h2 id="postName"></h2>
+<span id="postTag" class="tag">Really received</span><p id="postNote" role="status"></p><ul id="mail"></ul>
+<p id="postFrom" class="small"></p>
+<button class="main" id="closePost">Close</button></dialog>
 <script src="radio.js"></script><script src="core.js"></script>
 <script>
 "use strict";
@@ -161,7 +167,7 @@ $("go").onclick = async () => {
 $("stop").onclick = () => {
   running = false; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
   for (const t of ["deviceorientationabsolute", "deviceorientation"]) removeEventListener(t, onTurn);
-  setFixing(false); if (clean) setClean(false); card.close(); wave.close(); $("live").hidden = true; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); $("start").hidden = false; title();
+  setFixing(false); if (clean) setClean(false); card.close(); wave.close(); post.close(); $("live").hidden = true; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); $("start").hidden = false; title();
 };
 
 function update() {
@@ -278,7 +284,7 @@ function setClean(on, message) {
 }
 $("full").onclick = () => setClean(true, "Tap the sky to bring back the controls");
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && clean) setClean(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && clean && !card.open && !wave.open) setClean(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && clean && !card.open && !wave.open && !post.open) setClean(false); });
 $("fix").onclick = () => { if (!fixing) { before = nudge; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); } const done = fixing; setFixing(!fixing); if (done && northShift !== null) setClean(true, "Direction locked! Tap the sky to bring back the controls"); };
 $("cancel").onclick = () => { nudge = before; setFixing(false); $("fix").focus(); };
 function tell(near, goal) {
@@ -338,6 +344,35 @@ function drawSignal() {
 $("channel").onchange = $("watts").onchange = () => { tuned.read = 0; drawSignal(); };
 $("signal").onclick = () => { if (current) openSignal(current); };
 $("closeWave").onclick = () => wave.close(); wave.onclick = e => { if (e.target === wave) wave.close(); };
+// Packets that volunteer ground stations received earlier. A scheduled job on GitHub collects them (tools/packets.py).
+const post = $("post"); let inbox = null;
+async function packets() {
+  if (inbox && Date.now() - inbox.when < 600000) return inbox.sats;
+  const own = location.hostname.match(/^([\w-]+)\.github\.io$/), places = ["packets.json"]; if (own) places.unshift(`https://raw.githubusercontent.com/${own[1]}/${location.pathname.split("/")[1]}/data/packets.json`);
+  for (const url of places) try { const r = await fetch(url, { cache: "no-cache" }); if (!r.ok) continue; inbox = { when: Date.now(), sats: (await r.json()).sats }; return inbox.sats; } catch { }
+  if (inbox) return inbox.sats; throw new Error();
+}
+function ago(iso) { const h = (Date.now() - Date.parse(iso)) / 3600000, say = (n, w) => `${n} ${w}${n === 1 ? "" : "s"} ago`; return h < 1 ? "less than an hour ago" : h < 48 ? say(Math.floor(h), "hour") : h < 24 * 60 ? say(Math.floor(h / 24), "day") : "on " + new Date(iso).toLocaleDateString([], { year: "numeric", month: "long", day: "numeric" }); }
+function letter(p) { // everything in a packet comes from a radio, so it's only ever added as plain text
+  const li = document.createElement("li"), add = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; li.append(e); return e; };
+  add("p", p.kind === "picture" ? "Picture sent by radio" : p.from ? `${p.from} to ${p.to}` : p.kind === "morse" ? "Morse code" : "Data from the satellite", "who");
+  if (p.kind === "picture") { if (!/^https:\/\/s3\.eu-central-1\.wasabisys\.com\/satnogs-network\//.test(p.url)) return li; const im = add("img", ""); im.alt = "Picture decoded by the ground station"; im.referrerPolicy = "no-referrer"; im.onerror = () => { im.remove(); add("p", "The picture didn't load.", "small"); }; im.src = p.url; return li; }
+  if (p.text) add("p", p.text, "words");
+  add("p", { message: p.via ? `Amateur radio message, relayed through ${p.via.join(", ")}` : "Amateur radio message", morse: "Decoded by computer, so some letters are wrong", data: p.text ? "The words are readable. The rest is in the satellite's own code." : "In the satellite's own code, so there are no words to read" }[p.kind], "small");
+  const d = add("details", ""), s = document.createElement("summary"), c = document.createElement("code"); s.textContent = `Raw code, ${p.size} bytes`; c.textContent = p.hex.replace(/../g, "$& ") + (p.size * 2 > p.hex.length ? "…" : ""); d.append(s, c); return li;
+}
+async function openPackets(x) {
+  const id = target = x.s.id, note = $("postNote"); $("find").value = id; post.dataset.id = id; $("postName").textContent = x.s.name; $("mail").replaceChildren(); $("postFrom").textContent = ""; $("postTag").hidden = true; note.textContent = "Loading…"; post.showModal();
+  let all; try { all = await packets(); } catch { if (post.dataset.id === id) note.textContent = "The packets didn't load. Check your connection and try again."; return; }
+  if (post.dataset.id !== id) return;
+  const got = all[id], p = got?.latest;
+  if (!p) { note.textContent = !RADIO[id] ? "No working transmitter is on the public list for this one, so there's nothing to receive." : !got ? "This one hasn't been checked for packets yet." : got.looked ? "Volunteers listened to this one, but what they picked up looks like static, so it isn't shown." : "Volunteers haven't saved any packets from this one. It may only send voice or pictures, or use a frequency they don't listen to."; return; }
+  const first = p.packets[0].at, a = document.createElement("a"); $("postTag").hidden = false; note.textContent = `Picked up ${ago(first)} by a volunteer ground station, ${p.station}${p.hz ? `, on ${(p.hz / 1e6).toFixed(3)} MHz` : ""}. Your phone didn't receive this itself.`;
+  $("mail").replaceChildren(...p.packets.map(letter)); a.href = `https://network.satnogs.org/observations/${Number(p.id)}/`; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "SatNOGS";
+  $("postFrom").replaceChildren("From ", a, ", CC BY-SA 4.0. Messages may come from people on the ground whose words the satellite repeated, and satellites that share a frequency can get mixed up.");
+}
+$("packets").onclick = () => { if (current) openPackets(current); };
+$("closePost").onclick = () => post.close(); post.onclick = e => { if (e.target === post) post.close(); };
 function openPicture(x) {
   target = x.s.id; $("find").value = target; card.dataset.id = target; $("cardName").textContent = x.s.name; $("facts").textContent = ""; told = 0;
   $("art").querySelector("img")?.remove(); card.showModal();
