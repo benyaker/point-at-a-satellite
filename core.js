@@ -140,6 +140,63 @@ function lookAxes(az, el) {
   const a = az * RAD, e = el * RAD;
   return { fwd: vecOf(az, el), right: [Math.cos(a), -Math.sin(a), 0], up: [-Math.sin(a) * Math.sin(e), -Math.cos(a) * Math.sin(e), Math.cos(e)] };
 }
+// Compass direction of the view. Looking steeply up or down, use the top of the phone, like a compass lying on a table.
+function headingOf(ax) {
+  return azOf(Math.abs(ax.fwd[2]) < 0.7 ? ax.fwd : ax.up.map(v => ax.fwd[2] > 0 ? -v : v));
+}
+function kindOf(name) { // which drawing suits this object
+  if (/\(debris\)|\bDEB\b/.test(name)) return "debris";
+  if (/rocket stage|R\/B/.test(name)) return "rocket";
+  if (/^(ISS|POISK)\b/.test(name)) return "iss";
+  if (/^(CSS|TIANHE|TIANGONG)\b/.test(name)) return "tiangong";
+  return /^HST\b/.test(name) ? "hubble" : "satellite";
+}
+// Pictures on Wikimedia Commons, each checked by eye: names it fits, file, what it is, credit
+const PICTURES = [
+  [/^(ISS \(ZARYA\)|POISK)/, "The station pictured from the SpaceX Crew Dragon 5.jpg", "Photo of the whole space station", "NASA, public domain"],
+  [/^ISS \(NAUKA\)/, "Nauka Module as seen from Cupola during VKD-51 spacewalk.jpg", "Photo of this part of the space station", "NASA, public domain"],
+  [/^HST$/, "Hubble 2009 close-up 2.jpg", "Photo of the Hubble Space Telescope", "NASA, public domain"],
+  [/^PROGRESS/, "Progress spacecraft.jpg", "Photo of another Progress cargo ship", "NASA, public domain"],
+  [/^TIANZHOU/, "Tianzhou Cargo Spaceship.jpg", "Photo of another Tianzhou cargo ship, before launch", "China News Service, CC BY 4.0"],
+  [/^CSS\b/, "Chinese Tiangong Space Station.jpg", "Computer image of the whole Tiangong space station", "Shujianyang, CC BY-SA 4.0"],
+  [/^ENVISAT$/, "Envisatmod.jpg", "Photo of a full-size model", "abrev, public domain"],
+  [/^ERS-1$/, "ERS 2.jpg", "Photo of a full-size model of its twin, ERS-2", "Poppy, CC BY-SA 3.0"],
+  [/^SAOCOM/, "SAOCOMPLO2.jpg", "Photo of a model", "Pablo de León, public domain"],
+  [/^TERRA$/, "Terra spacecraft model.png", "Computer image", "NASA, public domain"],
+  [/^AQUA$/, "Aqua spacecraft model.png", "Computer image", "NASA, public domain"],
+  [/^SEASAT/, "Seasat.jpg", "Artist's picture", "NASA/JPL, public domain"],
+  [/^NOAA 20/, "JPSS-1.jpg", "Artist's picture", "NOAA, public domain"],
+  [/^NOAA 21/, "Artist's rendering of NOAA-21.png", "Artist's picture", "NOAA, public domain"],
+  [/^OKEAN-O$/, "Ocean-O.jpg", "Artist's picture", "State Space Agency of Ukraine, CC BY 4.0"],
+  [/^ASTRO-H/, "Astro-H schema (en).png", "Labeled diagram", "NASA, public domain"],
+  [/^XRISM/, "XRISM in a nutshell (cropped).png", "Diagram", "ESA, CC BY-SA 3.0 IGO"],
+  [/^HXMT/, "HXMT rendering.jpg", "Computer image", "Institute of High Energy Physics, CAS, CC BY 4.0"],
+  [/^MIDORI II/, "Adeos2.jpg", "Artist's picture", "NASA/JPL, public domain"],
+  [/^SENTINEL-3/, "Sentinel-3 spacecraft model.svg", "Computer image", "SkywalkerPL, CC BY 4.0"],
+  [/^METOP-SGA/, "MetOp Second Generation A-type satellite ESA511182.jpg", "Computer image", "European Space Agency, CC BY-SA 3.0 IGO"],
+  [/^BIOMASS$/, "ESA Biomass Satellite seeing wood through trees.png", "Artist's picture", "ESA/ATG Medialab, CC BY-SA 3.0 IGO"],
+  [/^CYGFM/, "CYGNSS concept art.jpeg", "Artist's picture of this set of satellites", "NASA, public domain"],
+  [/^SWISSCUBE$/, "SwissCube EPFL.jpg", "Photo", "EPFL Space Center"],
+];
+function pictureOf(name) {
+  const p = /\((debris|used rocket stage)\)/.test(name) ? null : PICTURES.find(x => x[0].test(name));
+  return p ? { src: "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(p[1]) + "?width=500", page: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p[1].replace(/ /g, "_")), what: p[2], credit: p[3] } : null;
+}
+// Signal at the ground, assuming the satellite sends equally in all directions and the antenna is a perfect, matched one that receives equally from all directions.
+const LIGHT = 299792.458; // km/s
+function signalOf(sat, ms, lat, lon, hz, watts) {
+  const at = t => { const p = sat.position(t); return p && direction(p, t, lat, lon); }, now = at(ms), a = at(ms - 500), b = at(ms + 500);
+  if (!now || !a || !b) return null;
+  const rate = b.km - a.km, received = watts * (LIGHT / hz / (4 * Math.PI * now.km)) ** 2; // km/s, watts
+  return { km: now.km, el: elOf(now.v), rate, shift: -rate / LIGHT * hz, dbm: 10 * Math.log10(received * 1000), volts: Math.sqrt(received * 50) };
+}
+function strongest(sat, ms, lat, lon, hz, watts) { // best moment from now until it sets
+  let best = null;
+  for (let t = ms; t < ms + 7200000; t += 10000) { const s = signalOf(sat, t, lat, lon, hz, watts); if (!s || s.el <= 0) break; if (!best || s.volts > best.volts) best = { ...s, when: t }; }
+  return best;
+}
+function voltText(v) { const [n, u] = v >= 1e-3 ? [v * 1e3, "mV"] : v >= 1e-6 ? [v * 1e6, "µV"] : [v * 1e9, "nV"]; return `${n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(2)} ${u}`; }
+function roundUp(v) { const p = 10 ** Math.floor(Math.log10(v)); return [1, 2, 5, 10].map(k => k * p).find(x => x >= v * 0.999999); } // 1, 2, 5 steps, like an oscilloscope
 function turnAxes(ax, clockwise) {
   const c = Math.cos(clockwise * RAD), s = Math.sin(clockwise * RAD), t = v => [v[0] * c + v[1] * s, v[1] * c - v[0] * s, v[2]];
   return { fwd: t(ax.fwd), right: t(ax.right), up: t(ax.up) };

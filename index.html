@@ -15,6 +15,12 @@ video,canvas{position:absolute;inset:0;width:100%;height:100%}video{object-fit:c
 .bar{position:absolute;left:0;right:0;background:rgba(8,14,22,.78);padding:10px 12px}
 #top{top:0;display:flex;gap:8px;padding-top:max(10px,env(safe-area-inset-top))}#top select{flex:1;min-width:0}
 #bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#tools{position:absolute;left:0;right:0;bottom:100%;padding:10px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}#tools>*{pointer-events:auto}
+#dial{position:static;width:112px;height:112px;border-radius:50%;cursor:grab}
+dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #4a5f76;border-radius:10px;background:#121c28;color:inherit;padding:14px}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font-size:20px;line-height:1.25;margin:0 0 10px}dialog p{margin:8px 0;overflow-wrap:anywhere}dialog a{color:#8cc4f7}#art{position:relative;aspect-ratio:4/3;background:#050914;border-radius:6px;overflow:hidden}#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050914}#art canvas{touch-action:auto}
+#left{display:grid;gap:8px;justify-items:start}#scope{position:static;width:100%;height:150px;border-radius:6px;display:block;touch-action:auto}.tag{display:inline-block;background:#ffd166;color:#1a1400;font-weight:650;border-radius:4px;padding:2px 8px;font-size:14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{color:#b4c2cf}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #name{font-size:19px;font-weight:650;margin:0}#bottom p{margin:2px 0}
 #settings{position:absolute;inset:64px 10px auto;background:#121c28;border:1px solid #4a5f76;border-radius:8px;padding:12px;max-width:420px}#settings label{margin:6px 0}
 </style></head><body>
@@ -26,22 +32,32 @@ video,canvas{position:absolute;inset:0;width:100%;height:100%}video{object-fit:c
 <label>Show<select id="group"><option value="visual">Brightest</option><option value="stations">Space stations</option><option value="weather">Weather</option><option value="amateur">Amateur radio</option></select></label>
 <button class="main" id="go">Start camera</button>
 <p id="problem" class="bad" role="alert"></p>
-<p class="small">Your location and camera picture stay on this phone. Never point your phone or eyes at the sun, and stop walking while you use this.</p>
+<p class="small">Your location and camera picture stay on this phone. Satellite lists come from CelesTrak and pictures from Wikimedia. Never point your phone or eyes at the sun, and stop walking while you use this.</p>
 </div>
 <div id="live" hidden>
 <video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Drag or use the arrow keys to move the names."></canvas>
 <div class="bar" id="top"><select id="find" aria-label="Find a satellite"></select><button id="gear">Settings</button><button id="stop">Stop</button></div>
 <div id="settings" hidden>
 <p id="compass" class="small" style="margin:0 0 6px"></p>
-<p class="small" style="margin:0 0 6px"><b>Names in the wrong spot?</b> Drag them sideways until the moon label sits on the moon.</p>
+<p class="small" style="margin:0 0 6px"><b>Names in the wrong spot?</b> Turn the round compass until the moon label sits on the moon. If you know which way north is, face it and turn the compass until N is at the top.</p>
 <label>Camera width: <span id="fovText"></span><input id="fov" type="range" min="40" max="100" value="66"></label>
 <button id="undo">Undo my adjustment</button></div>
-<div class="bar" id="bottom" aria-live="off"><p id="name"></p><p id="more"></p><p id="tip" class="small"></p></div>
+<div class="bar" id="bottom" aria-live="off"><div id="tools"><div id="left" style="visibility:hidden"><button id="signal">See signal</button><button id="see">See picture</button></div><canvas id="dial" tabindex="0" role="slider" aria-label="Compass. Drag around or use the arrow keys to turn it." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div><p id="name"></p><p id="more"></p><p id="tip" class="small"></p></div>
 </div>
-<script src="core.js"></script>
+<dialog id="card" aria-labelledby="cardName"><h2 id="cardName"></h2><div id="art"><canvas id="drawing"></canvas></div><p id="what" class="small"></p><p id="facts"></p><button class="main" id="close">Close</button></dialog>
+<dialog id="wave" aria-labelledby="waveName"><h2 id="waveName"></h2><p id="none">No working transmitter is on the public list for this one. Many satellites are switched off, and used rocket stages are silent.</p>
+<div id="has"><span class="tag">Calculated, not received</span>
+<label>Signal<select id="channel"></select></label><canvas id="scope" role="img" aria-label="Radio wave drawn at the calculated voltage"></canvas>
+<dl><dt>Voltage (RMS)</dt><dd id="volts"></dd><dt>Power</dt><dd id="dbm"></dd><dt>Tune to</dt><dd id="tune"></dd><dt>Shift from motion</dt><dd id="shift"></dd><dt>Strongest</dt><dd id="best"></dd></dl>
+<label>Transmitter power (a guess)<select id="watts"><option value="0.1">0.1 W</option><option value="0.5">0.5 W</option><option value="1">1 W</option><option value="5">5 W</option><option value="10">10 W</option><option value="25">25 W</option></select></label>
+<p class="small">Voltage across 50 ohms from an ideal antenna with a clear view. A real antenna will differ. The satellite may not be sending right now. Frequencies from <a href="https://db.satnogs.org/" target="_blank" rel="noopener noreferrer">SatNOGS DB</a>, CC BY-SA 4.0, December 2026.</p></div>
+<button class="main" id="closeWave">Close</button></dialog>
+<script src="radio.js"></script><script src="core.js"></script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id), canvas = $("sky"), g = canvas.getContext("2d"), video = $("video");
+let g;
+const $ = id => document.getElementById(id), canvas = $("sky"), video = $("video");
+g = canvas.getContext("2d");
 const CITIES = [["New York", 40.71, -74.01], ["Boston", 42.36, -71.06], ["Washington DC", 38.91, -77.04], ["Miami", 25.76, -80.19], ["Chicago", 41.88, -87.63], ["Dallas", 32.78, -96.8], ["Denver", 39.74, -104.99], ["Los Angeles", 34.05, -118.24], ["Seattle", 47.61, -122.33], ["London", 51.51, -0.13]];
 const WORD = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], compass = az => WORD[Math.round(az / 45) % 8];
 const plain = n => n.replace(/ R\/B.*$/, " (used rocket stage)").replace(/ DEB.*$/, " (debris)");
@@ -105,7 +121,7 @@ $("go").onclick = async () => {
 $("stop").onclick = () => {
   running = false; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
   for (const t of ["deviceorientationabsolute", "deviceorientation"]) removeEventListener(t, onTurn);
-  $("live").hidden = true; $("settings").hidden = true; $("start").hidden = false;
+  card.close(); wave.close(); $("live").hidden = true; $("settings").hidden = true; $("start").hidden = false;
 };
 
 function update() {
@@ -119,6 +135,30 @@ function choices() {
   if (target && !sky.some(x => x.s.id === target)) target = ""; f.value = target;
 }
 $("find").onchange = e => { target = e.target.value; e.target.blur(); };
+
+// Drawings, not photos. Each is about 100 units wide, centered on 0,0.
+const PANEL = "#2f5fa8", FOIL = "#d9a441", METAL = "#d5dbe1", DARK_METAL = "#8c98a4";
+function box(x, y, w, h, color) { g.fillStyle = color; g.fillRect(x, y, w, h); g.strokeRect(x, y, w, h); }
+function panel(x, y, w, h, color) { box(x, y, w, h, color); g.beginPath(); for (let i = 1; i < 4; i++) { if (w > h) { g.moveTo(x + w * i / 4, y); g.lineTo(x + w * i / 4, y + h); } else { g.moveTo(x, y + h * i / 4); g.lineTo(x + w, y + h * i / 4); } } g.stroke(); }
+const CRAFT = {
+  iss() { for (const x of [-49, -36, 26, 39]) { panel(x, -31, 10, 27, "#b9853a"); panel(x, 4, 10, 27, "#b9853a"); } box(-48, -2, 96, 4, DARK_METAL); box(-17, 3, 6, 17, "#fff"); box(11, 3, 6, 17, "#fff"); box(-5, -24, 10, 48, METAL); box(-15, -15, 30, 8, METAL); },
+  tiangong() { panel(-46, -28, 10, 56, PANEL); panel(36, -28, 10, 56, PANEL); box(-40, -5, 80, 10, METAL); box(-6, -10, 12, 42, METAL); panel(-26, 20, 20, 8, PANEL); panel(6, 20, 20, 8, PANEL); },
+  hubble() { panel(-13, -42, 26, 30, PANEL); panel(-13, 12, 26, 30, PANEL); box(-34, -11, 68, 22, METAL); box(-42, -13, 16, 26, DARK_METAL); g.beginPath(); g.moveTo(34, -11); g.lineTo(46, -28); g.lineTo(49, -25); g.lineTo(37, -8); g.closePath(); g.fillStyle = METAL; g.fill(); g.stroke(); },
+  rocket() { g.rotate(-0.5); box(-32, -11, 64, 22, METAL); box(-14, -11, 7, 22, DARK_METAL); box(16, -11, 5, 22, DARK_METAL); g.beginPath(); g.moveTo(-32, -5); g.lineTo(-46, -12); g.lineTo(-46, 12); g.lineTo(-32, 5); g.closePath(); g.fillStyle = "#5b6673"; g.fill(); g.stroke(); },
+  debris() { g.beginPath(); [[-30, -8], [-10, -26], [6, -14], [28, -20], [20, 6], [30, 20], [2, 14], [-18, 26]].forEach(p => g.lineTo(...p)); g.closePath(); g.fillStyle = DARK_METAL; g.fill(); g.stroke(); },
+  satellite() { panel(-48, -10, 32, 20, PANEL); panel(16, -10, 32, 20, PANEL); box(-16, -2, 32, 4, DARK_METAL); box(-11, -15, 22, 30, FOIL); g.beginPath(); g.arc(0, 17, 9, 0, Math.PI); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.stroke(); },
+};
+function drawCraft(name, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 100, size / 100); g.lineWidth = 1.5; g.strokeStyle = "#0b121b"; CRAFT[kindOf(name)](); g.restore(); }
+
+const card = $("card"), dial = $("dial"), dg = dial.getContext("2d");
+function drawDial(heading) {
+  const r = Math.min(3, devicePixelRatio || 1), S = 112, c = S / 2; if (dial.width !== S * r) dial.width = dial.height = S * r;
+  dg.setTransform(r, 0, 0, r, 0, 0); dg.clearRect(0, 0, S, S); dg.textAlign = "center"; dg.textBaseline = "middle";
+  dg.beginPath(); dg.arc(c, c, c - 2, 0, 7); dg.fillStyle = "rgba(8,14,22,.85)"; dg.fill(); dg.strokeStyle = "#8ba0b5"; dg.lineWidth = 2; dg.stroke();
+  for (let a = 0; a < 360; a += 30) { const t = (a - heading) * RAD, s = Math.sin(t), k = -Math.cos(t); if (a % 90) { dg.beginPath(); dg.moveTo(c + s * 38, c + k * 38); dg.lineTo(c + s * 44, c + k * 44); dg.stroke(); } else { dg.font = "700 16px system-ui"; dg.fillStyle = a ? "#e9eff5" : "#ff8f80"; dg.fillText("NESW"[a / 90], c + s * 38, c + k * 38); } }
+  dg.fillStyle = "#ffd166"; dg.beginPath(); dg.moveTo(c, 13); dg.lineTo(c - 6, 2); dg.lineTo(c + 6, 2); dg.closePath(); dg.fill();
+  dg.font = "650 17px system-ui"; dg.fillStyle = "#fff"; dg.fillText(Math.round(heading) % 360 + "°", c + 2, c);
+}
 
 function draw() {
   const r = Math.min(3, devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
@@ -136,11 +176,12 @@ function draw() {
   for (const [v, t, color] of [[sun, "Sun", "#ffe08a"], [moon, "Moon", "#dfe8f2"]]) { const c = v[2] > -0.01 && at(v); if (!c) continue; g.beginPath(); g.arc(...c, 14, 0, 7); g.strokeStyle = color; g.lineWidth = 2; g.stroke(); say(t, c[0], c[1] + 26, "15px system-ui", color); }
 
   const cx = W / 2, cy = H / 2, boxes = [], near = [...sky].map(x => ({ ...x, off: angleBetween(x.v, ax.fwd) })).sort((a, b) => a.off - b.off);
+  hits = [];
   for (const x of near) {
     const c = at(x.v); if (!c || c[0] < -30 || c[0] > W + 30 || c[1] < -30 || c[1] > H + 30) continue;
-    const pick = x.s.id === target; g.beginPath(); g.arc(...c, pick ? 9 : 6, 0, 7); g.fillStyle = x.seen ? "#ffd166" : "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = pick ? "#ffd166" : "rgba(0,0,0,.7)"; g.stroke();
-    g.font = "15px system-ui"; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - 20, b = [c[0] - w, y - 10, c[0] + w, y + 10];
-    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); say(x.s.name, c[0], y, "15px system-ui", x.seen ? "#ffd166" : "#fff"); }
+    const pick = x.s.id === target; if (pick) drawCraft(x.s.name, ...c, 110); else { g.beginPath(); g.arc(...c, 6, 0, 7); g.fillStyle = x.seen ? "#ffd166" : "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,.7)"; g.stroke(); }
+    g.font = "15px system-ui"; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (pick ? 58 : 20), b = [c[0] - w, y - 10, c[0] + w, y + 10];
+    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); hits.push({ x, c, b }); say(x.s.name, c[0], y, "15px system-ui", x.seen ? "#ffd166" : "#fff"); } else hits.push({ x, c });
   }
   g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 34, 0, 7); g.stroke();
 
@@ -148,18 +189,22 @@ function draw() {
   if (goal && goal.off > 6) { // arrow around the target ring, showing which way to move
     const a = Math.atan2(-dot(goal.v, ax.up), dot(goal.v, ax.right)); g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = "#ffd166"; g.strokeStyle = "rgba(0,0,0,.7)"; g.beginPath(); g.moveTo(74, 0); g.lineTo(48, -15); g.lineTo(48, 15); g.closePath(); g.stroke(); g.fill(); g.restore();
   }
+  drawDial(headingOf(ax)); if (wave.open) drawSignal();
   tell(near, goal);
 }
 let told = 0;
+let hits = [], current = null;
 function tell(near, goal) {
   if (Date.now() - told < 250) return; told = Date.now();
   const facts = x => `${Math.round(elOf(x.v))}° up in the ${compass(azOf(x.v))}, ${Math.round(x.km).toLocaleString()} km away. ${x.seen ? "You may be able to see it." : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it."}`;
-  const close = near.filter(x => x.off < 10);
+  const close = near.filter(x => x.off < 10); current = goal || close[0] || null; $("left").style.visibility = current ? "visible" : "hidden"; if (card.open) { const x = sky.find(o => o.s.id === card.dataset.id); $("facts").textContent = x ? facts(x) : "It has gone below the horizon."; }
   if (goal && goal.off > 6) { $("name").textContent = `Follow the arrow to ${goal.s.name}`; $("more").textContent = `${Math.round(goal.off)}° to go. ` + facts(goal); }
   else if (goal || close.length) { const x = goal || close[0], others = close.filter(o => o !== x).slice(0, 2).map(o => o.s.name); $("name").textContent = x.s.name; $("more").textContent = facts(x) + (others.length ? ` Also close: ${others.join(", ")}.` : ""); }
+  else if (elOf(view.ax.fwd) < -35) { $("name").textContent = "The camera is pointing at the ground"; $("more").textContent = "Lift the phone up, as if you're taking a photo of the sky."; }
   else { $("name").textContent = "Nothing from this list here"; $("more").textContent = `Move the ring around the sky, or choose one above.`; }
   const flat = sensor && northShift === null;
-  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "Phone compasses can be 10° off or more. Fix it in Settings.";
+  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "Names in the wrong spot? Drag the round compass to turn it.";
+  const h = Math.round(headingOf(view.ax)) % 360; dial.setAttribute("aria-valuenow", h); dial.setAttribute("aria-valuetext", `${h} degrees, ${compass(h)}`);
   $("compass").textContent = `Compass corrected by ${Math.abs(decl).toFixed(0)}° ${decl < 0 ? "west" : "east"} for your place. Your adjustment: ${Math.round((nudge + 540) % 360 - 180)}°.`;
 }
 let last = 0, listed = 0;
@@ -170,10 +215,56 @@ function move(dx, dy) { // pixels
   if (sensor) nudge = mod(nudge - dx * k / el, 360);
   else { manual.az = mod(manual.az - dx * k / el, 360); manual.el = Math.max(-10, Math.min(90, manual.el + dy * k)); }
 }
+function turnView(deg) { if (sensor) nudge = mod(nudge + deg, 360); else manual.az = mod(manual.az + deg, 360); }
+let grip = null;
+const gripAngle = e => { const b = dial.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; return Math.hypot(x, y) < 10 ? null : Math.atan2(y, x) / RAD; };
+dial.onpointerdown = e => { grip = gripAngle(e); dial.setPointerCapture(e.pointerId); };
+dial.onpointermove = e => { if (!dial.hasPointerCapture(e.pointerId)) return; const a = gripAngle(e); if (a !== null && grip !== null) turnView(-(mod(a - grip + 180, 360) - 180)); if (a !== null) grip = a; }; // the ring follows the finger
+dial.onpointerup = dial.onpointercancel = () => { grip = null; };
+dial.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); turnView(d); } };
+const wave = $("wave"), still = matchMedia("(prefers-reduced-motion: reduce)"); let tuned = null;
+function openSignal(x) {
+  target = x.s.id; $("find").value = target; tuned = { s: x.s, list: RADIO[x.s.id] || [], read: 0 }; $("waveName").textContent = x.s.name; $("none").hidden = tuned.list.length > 0; $("has").hidden = !tuned.list.length;
+  $("channel").replaceChildren(...tuned.list.map(([hz, use], i) => new Option(`${(hz / 1e6).toFixed(3)} MHz, ${use}`, i))); $("watts").value = x.s.id === "25544" ? "5" : "1"; wave.showModal(); drawSignal();
+}
+function drawSignal() {
+  if (!tuned?.list.length) return;
+  const hz = tuned.list[$("channel").value][0], w = +$("watts").value, now = Date.now(), s = signalOf(tuned.s, now, place.lat, place.lon, hz, w); if (!s) return;
+  if (now - tuned.read > 500) { tuned.read = now; const up = s.el > 0, b = strongest(tuned.s, now, place.lat, place.lon, hz, w), khz = s.shift / 1000;
+    $("volts").textContent = up ? voltText(s.volts) : "None, below the horizon"; $("dbm").textContent = up ? `${s.dbm.toFixed(0)} dBm` : "None"; $("tune").textContent = `${((hz + s.shift) / 1e6).toFixed(4)} MHz`;
+    $("shift").textContent = `${khz >= 0 ? "+" : "−"}${Math.abs(khz).toFixed(2)} kHz, ${s.rate < 0 ? "coming closer" : "moving away"}`; $("best").textContent = !b ? "This pass is over" : b.when === now ? "Now, it's getting weaker" : `${voltText(b.volts)} at ${new Date(b.when).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`; }
+  const c = $("scope"), k = c.getContext("2d"), r = Math.min(3, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
+  const peak = s.el > 0 ? s.volts * Math.SQRT2 : 0, full = roundUp(s.volts * Math.SQRT2), mid = H / 2, cycles = 4, turn = still.matches ? 0 : now / 700;
+  k.setTransform(r, 0, 0, r, 0, 0); k.fillStyle = "#050914"; k.fillRect(0, 0, W, H); k.strokeStyle = "#26384b"; k.lineWidth = 1; k.beginPath(); for (let i = 1; i < 8; i++) { k.moveTo(W * i / 8, 0); k.lineTo(W * i / 8, H); } for (let i = 1; i < 4; i++) { k.moveTo(0, H * i / 4); k.lineTo(W, H * i / 4); } k.stroke();
+  k.strokeStyle = "#ffd166"; k.lineWidth = 2; k.beginPath(); for (let x = 0; x <= W; x += 2) k.lineTo(x, mid - Math.sin(x / W * cycles * TAU - turn) * peak / full * (H / 2 - 22)); k.stroke();
+  k.font = "13px system-ui"; k.fillStyle = "#d3dde6"; k.textAlign = "left"; k.textBaseline = "top"; k.fillText("+" + voltText(full), 6, 4); k.textBaseline = "bottom"; k.fillText("−" + voltText(full), 6, H - 4); k.textAlign = "right"; k.fillText(`${(cycles / hz * 1e9).toPrecision(3)} ns across, slowed down`, W - 6, H - 4);
+}
+$("channel").onchange = $("watts").onchange = () => { tuned.read = 0; drawSignal(); };
+$("signal").onclick = () => { if (current) openSignal(current); };
+$("closeWave").onclick = () => wave.close(); wave.onclick = e => { if (e.target === wave) wave.close(); };
+function openPicture(x) {
+  target = x.s.id; $("find").value = target; card.dataset.id = target; $("cardName").textContent = x.s.name; $("facts").textContent = ""; told = 0;
+  $("art").querySelector("img")?.remove(); card.showModal();
+  const d = $("drawing"), keep = g, r = Math.min(3, devicePixelRatio || 1); d.width = d.clientWidth * r; d.height = d.clientHeight * r;
+  g = d.getContext("2d"); drawCraft(x.s.name, d.width / 2, d.height / 2, d.height * 0.8); g = keep;
+  const p = pictureOf(x.s.name), what = $("what");
+  if (!p) { what.textContent = "A general drawing, not a photo of this exact object."; return; }
+  what.textContent = "Loading the picture…"; const im = new Image(), id = target; im.alt = p.what; im.referrerPolicy = "no-referrer";
+  im.onload = () => { if (card.dataset.id !== id || !card.open) return; $("art").querySelector("img")?.remove(); $("art").append(im); const a = document.createElement("a"); a.href = p.page; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Wikimedia Commons"; what.replaceChildren(`${p.what}. ${p.credit}, `, a); };
+  im.onerror = () => { if (card.dataset.id === id) what.textContent = "The picture didn't load, so this is a general drawing."; };
+  im.src = p.src;
+}
+$("close").onclick = () => card.close(); card.onclick = e => { if (e.target === card) card.close(); };
+$("see").onclick = () => { if (current) openPicture(current); };
+function tap(px, py) { // nearest dot, drawing or name within a fingertip
+  let best = null, far = 34;
+  for (const { x, c, b } of hits) { const d = b && px > b[0] && px < b[2] && py > b[1] && py < b[3] ? 0 : Math.hypot(px - c[0], py - c[1]) - (x.s.id === target ? 22 : 0); if (d < far) { far = d; best = x; } }
+  if (best) openPicture(best);
+}
 let drag = null;
-canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
-canvas.onpointermove = e => { if (!drag) return; move(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY]; };
-canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+canvas.onpointerdown = e => { drag = [e.clientX, e.clientY, false]; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if (!drag || !drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 9) return; move(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY, true]; };
+canvas.onpointerup = e => { if (drag && !drag[2]) tap(e.clientX, e.clientY); drag = null; }; canvas.onpointercancel = () => { drag = null; };
 canvas.onkeydown = e => { const m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (m) { e.preventDefault(); move(...m); } };
 $("gear").onclick = () => { $("settings").hidden = !$("settings").hidden; };
 $("undo").onclick = () => { nudge = 0; };
