@@ -1,0 +1,24 @@
+name: Collect packets
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: packets
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bring back the last results
+        run: |
+          if git fetch --depth=1 origin data; then git show FETCH_HEAD:packets.json > packets.json; fi
+      - run: python3 tools/packets.py packets.json
+      - name: Save to the data branch
+        run: |
+          mkdir out && cp packets.json out/ && cd out
+          git init -q -b data && git add packets.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Latest packets"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
