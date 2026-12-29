@@ -22,6 +22,7 @@ API = "https://network.satnogs.org/api/observations/?format=json&status=good&nor
 FILES = "https://s3.eu-central-1.wasabisys.com/satnogs-network/"  # the only place packets are read from
 # Cars and houses send the same kind of message on these, so a station usually hears its neighbours, not space
 GROUND = (144_390_000, 144_575_000, 144_640_000, 144_660_000, 144_800_000, 144_930_000, 145_175_000, 145_570_000)
+WHOLE = 0.4  # show a picture only if at least this much of it came through
 PER_RUN, PASSES, FRAMES, KEEP = 40, 8, 12, 6
 
 
@@ -97,7 +98,9 @@ def understand(frames):
     good, out = steady(frames), []
     for n, b in enumerate(frames):
         packet = ax25(b)
-        if packet:
+        if filler(b):
+            p = None
+        elif packet:
             sender, to, relays, body = packet
             p = {"kind": "message" if mostly_text(body) else "data", "from": sender, "to": to}
             if relays:
@@ -108,8 +111,9 @@ def understand(frames):
             text = " ".join(b.decode("ascii").split())
             p = {"kind": "morse", "text": text[:240]} if morse(text) else None
         elif n in good:
-            words = max(re.findall(rb"[A-Za-z][A-Za-z0-9 .,!?'_:-]{7,}", b), key=len, default=b"")
-            p = {"kind": "data", **({"text": words.decode().strip()} if words else {})}
+            words = [w.decode().strip() for w in re.findall(rb"[A-Za-z][A-Za-z0-9 .,!?'_:-]{7,}", b)]
+            words = max((w for w in words if not same_letter(w)), key=len, default="")
+            p = {"kind": "data", **({"text": words} if words else {})}
         else:
             p = None
         if p:
@@ -149,11 +153,22 @@ def rows_of(png):
     return rows
 
 
-def looks_like_picture(png):
-    """In a real picture, spots next to each other are alike. In static, they're no more alike than distant ones."""
+def filler(b):
+    """Transmitters send 0101... between messages to keep receivers in step. It reads as UUUU."""
+    return len(b) >= 8 and sum(c in (0x55, 0xAA) for c in b) > 0.8 * len(b)
+
+
+def same_letter(text):
+    """Empty parts of a packet can read as one letter over and over. Real words never do."""
+    return len(text) >= 8 and max(text.count(c) for c in set(text)) > 0.6 * len(text)
+
+
+def whole(png):
+    """How much of a picture came through, from 0 to 1. Missing strips are one flat color or static.
+    In a real picture, spots next to each other are alike. In static, they're no more alike than distant ones."""
     rows = rows_of(png)
-    if not rows or len(rows) < 48:
-        return False
+    if not rows or len(rows) < 100:
+        return 0
     w, smooth, blocks = len(rows[0]), 0, 0
     for top in range(0, len(rows) - 17, 16):
         near = far = 0
@@ -164,7 +179,7 @@ def looks_like_picture(png):
                 far += abs(a[x] - b[(x + w // 2) % w])
         blocks += 1
         smooth += far > 14 * (w / 5) * 4 and near < 0.6 * far
-    return smooth >= 0.3 * blocks
+    return round(smooth / blocks, 2)
 
 
 def moment(url):
@@ -181,17 +196,21 @@ def newest(observations, fetch=download):
     """The latest pass with believable packets, how many passes were looked at, and whether files were missing."""
     passes = [o for o in observations if o.get("demoddata") and not on_ground(o)][:PASSES]
     for o in passes:
-        urls = [d["payload_demod"] for d in o["demoddata"] if str(d.get("payload_demod")).startswith(FILES)][:FRAMES]
+        urls = [d["payload_demod"] for d in o["demoddata"] if str(d.get("payload_demod")).startswith(FILES)
+                and not re.search("MCIR|MSA", d["payload_demod"])][:FRAMES]  # these pictures are colored in from a stored map
         with ThreadPoolExecutor(6) as pool:
             frames = list(pool.map(fetch, urls))
         packets, seen = [], set()
         for u, b, p in zip(urls, frames, understand([b"" if u.endswith(".png") else b for u, b in zip(urls, frames)])):
             if u.endswith(".png"):
-                p = {"kind": "picture", "url": u} if looks_like_picture(b) else None
+                score = whole(b)
+                p = {"kind": "picture", "url": u, "whole": score} if score >= WHOLE else None
             if p and (key := b or u) not in seen:
                 seen.add(key)
                 packets.append({"at": moment(u) or o["start"], **p})
-        packets.sort(key=lambda p: "text" not in p and "url" not in p)  # readable ones first
+        packets.sort(key=lambda p: (-p.get("whole", 0), "text" not in p))  # best pictures first, then readable ones
+        views = set()  # stations save the same view in many colors, so keep the best one from each moment
+        packets = [p for p in packets if p["kind"] != "picture" or not (p["at"] in views or views.add(p["at"]))]
         if packets:
             return {"id": o["id"], "station": str(o.get("station_name") or "A volunteer station")[:80],
                     "hz": o.get("observation_frequency") or o.get("transmitter_downlink_low"),
@@ -199,12 +218,18 @@ def newest(observations, fetch=download):
     return None, len(passes)
 
 
+def still_good(entry):
+    """False for results saved before pictures were scored and repeated letters were hidden, so they get checked again."""
+    return not any(p["kind"] == "picture" and "whole" not in p or same_letter(p.get("text", ""))
+                   for p in entry.get("latest", {}).get("packets", []))
+
+
 def main(path):
     file = Path(path)
     saved = json.loads(file.read_text(encoding="utf-8"))["sats"] if file.exists() else {}
     radio = (Path(__file__).resolve().parent.parent / "radio.js").read_text(encoding="utf-8")
     ids = re.findall(r'"(\d+)":\[\[', radio)
-    saved = {i: saved[i] for i in ids if i in saved}
+    saved = {i: saved[i] for i in ids if i in saved and still_good(saved[i])}
     checked = failed = 0
     for i in sorted(ids, key=lambda i: saved.get(i, {}).get("checked", 0))[:PER_RUN]:
         try:
