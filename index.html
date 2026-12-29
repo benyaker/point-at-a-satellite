@@ -1,52 +1,91 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Point at a satellite</title><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171d38">
+<title>Point at a satellite</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<style>
+:root{--ink:#26304a;--soft:#525d75;--paper:#f7f5ea;--shade:#cdcab6;--night:#171d38;--red:#d2374a;--redlow:#8e1f33;--teal:#2f8f9d;--mint:#7df0c0;--game:"Jersey 15",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
-html,body{margin:0;height:100%;background:#0b121b;color:#e9eff5;font:16px/1.45 system-ui,sans-serif}
-button,select,input{font:inherit;color:inherit;background:#1b2836;border:1px solid #4a5f76;border-radius:6px;padding:10px 12px;min-height:44px}
-button.main{background:#ffd166;color:#1a1400;border-color:#ffd166;font-weight:650;width:100%}
-:focus-visible{outline:3px solid #6bb1f0;outline-offset:1px}
-#start{max-width:440px;margin:0 auto;padding:28px 20px}h1{font-size:26px;margin:0 0 8px;line-height:1.2}
-label{display:grid;gap:4px;margin:14px 0;font-size:14px;color:#b4c2cf}select{width:100%}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin:0 0 14px}.two input{width:100%}
-.small{font-size:14px;color:#b4c2cf}.bad{color:#ffa397}
-#live{position:fixed;inset:0;overflow:hidden;background:#0b1626}
-video,canvas{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover}canvas{touch-action:none}
-.bar{position:absolute;left:0;right:0;background:rgba(8,14,22,.78);padding:10px 12px}
-#top{top:0;display:flex;gap:8px;padding-top:max(10px,env(safe-area-inset-top))}#top select{flex:1;min-width:0}
-#bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
-#tools{position:absolute;left:0;right:0;bottom:100%;padding:10px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}#tools>*{pointer-events:auto}
-#dial{position:static;width:112px;height:112px;border-radius:50%;cursor:grab}
-dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #4a5f76;border-radius:10px;background:#121c28;color:inherit;padding:14px}dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{font-size:20px;line-height:1.25;margin:0 0 10px}dialog p{margin:8px 0;overflow-wrap:anywhere}dialog a{color:#8cc4f7}#art{position:relative;aspect-ratio:4/3;background:#050914;border-radius:6px;overflow:hidden}#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050914}#art canvas{touch-action:auto}
-#right{display:grid;gap:8px;justify-items:end;margin-left:auto}#dial.locked{cursor:default}
-#left{display:grid;gap:8px;justify-items:start}#scope{position:static;width:100%;height:150px;border-radius:6px;display:block;touch-action:auto}#fix.main{width:auto}.tag{display:inline-block;background:#ffd166;color:#1a1400;font-weight:650;border-radius:4px;padding:2px 8px;font-size:14px}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{color:#b4c2cf}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-#name{font-size:19px;font-weight:650;margin:0}#bottom p{margin:2px 0}
-#settings{position:absolute;inset:64px 10px auto;background:#121c28;border:1px solid #4a5f76;border-radius:8px;padding:12px;max-width:420px}#settings label{margin:6px 0}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font:16px/1.45 ui-rounded,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,button,select,label,legend,dt,dd,#name,#more,#stats,.tag{font-family:var(--game)}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+/* Two-tone game lettering: dark on light in boxes, light on dark over the sky */
+.paper{background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 6px var(--teal)}
+.paper h2,.paper #name,.paper #more,.paper label,.paper legend,.paper dt,.paper dd,.paper #stats{text-shadow:1.5px 1.5px 0 var(--shade)}
+button{font-size:21px;font-weight:400;line-height:1.1;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:8px 14px;min-height:46px;box-shadow:0 4px 0 var(--ink);text-shadow:1.5px 1.5px 0 var(--shade);cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}button:disabled{opacity:.7}
+button.main{background:var(--red);color:#fff;text-shadow:1.5px 1.5px 0 var(--redlow);font-weight:400}
+select,input:not([type=radio],[type=range]){font:400 20px/1.2 var(--game);color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:10px;min-height:46px;width:100%}
+option{color:var(--ink);background:#fff}input[type=range]{width:100%;accent-color:var(--red);height:32px}
+label{display:grid;gap:4px;margin:12px 0;font-size:20px;font-weight:400}.small{font-size:14px;color:var(--soft);line-height:1.4}.bad{color:#a81f33;font-weight:600;margin:12px 0 0}.bad:empty{display:none}
+/* Title screen */
+#start{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:max(24px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));overflow:hidden}
+#stars{position:absolute;inset:0;width:100%;height:100%}#start>:not(#stars){position:relative;width:100%;max-width:420px}
+#title{margin:auto 0;padding:118px 0 8px;text-align:center;color:#fff}h1{font-size:clamp(46px,16vw,72px);font-weight:400;line-height:.82;margin:0;text-shadow:3px 3px 0 var(--red),6px 6px 0 #0c1024}#title p{margin:16px auto 0;max-width:32ch;font-size:16px;text-shadow:1px 1px 0 #0c1024}
+#menu{padding:12px 18px 20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin:0 0 12px}
+fieldset{border:0;padding:0;margin:12px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}legend{font-size:20px;font-weight:400;padding:0;margin-bottom:4px}
+.pick{position:relative;margin:0;justify-items:center;text-align:center;font-size:18px;line-height:1.05;gap:2px;padding:6px 2px 8px;border:2px solid var(--shade);border-radius:10px;background:#fff;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick canvas{width:48px;height:48px;image-rendering:pixelated}.pick:has(:checked){border-color:var(--ink);background:#d9f0ec;box-shadow:0 3px 0 var(--ink)}.pick:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+#menu .main{width:100%;font-size:26px;min-height:54px}#start>.small{color:#c9d0e6;margin:0;font-size:13px}
+/* Sky screen */
+#live{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#0c1024,#232c58 70%,#3f4a7c)}
+video,#sky{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover}#sky,#dial{touch-action:none}
+#top{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px 10px;pointer-events:none}#top>*{pointer-events:auto}
+#top select{flex:1;min-width:0;width:0;max-width:520px}#top select,.round{background-color:rgba(23,29,56,.62);color:#fff;border:2px solid rgba(255,255,255,.75);text-shadow:1.5px 1.5px 0 #0c1024;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.round{width:46px;padding:0;border-radius:50%;box-shadow:none;display:grid;place-items:center;flex:none}.round:active{transform:scale(.92)}.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}#full{margin-left:auto}
+#bottom{position:absolute;left:0;right:0;bottom:0;padding:0 10px max(12px,env(safe-area-inset-bottom));max-width:620px;margin:0 auto;pointer-events:none}#bottom button,#bottom #dial,#box{pointer-events:auto}
+#tools{display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px 12px}#left,#right{display:grid;gap:12px}#left{justify-items:start}#right{justify-items:center;margin-left:auto}#left button{display:flex;align-items:center;gap:8px}#left svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:square}
+#dial{width:128px;height:128px;border-radius:50%;cursor:grab}#dial.locked{cursor:default}#fix,#cancel{font-size:19px;min-height:44px;padding:6px 12px}
+#box{padding:14px 18px;min-height:146px}#name{font-size:28px;font-weight:400;line-height:1.1;margin:0;overflow-wrap:anywhere}
+#stats{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0 2px;font-size:20px;font-weight:400}#stats b{color:#20717d;font-weight:400}#more{margin:4px 0 0;font-size:21px;line-height:1.15;font-weight:400;min-height:2.3em}#tip{margin:6px 0 0}#tip:empty{display:none}
+#settings{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:10px;left:10px;max-width:420px;margin-left:auto;padding:16px 20px;z-index:2}#settings h2{font-size:30px;font-weight:400;margin:0 0 8px}#settings p{margin:0 0 8px}
+/* Full screen: only the sky, the names and the compass */
+.clean #top,.clean #box,.clean #left,.clean #fix,.clean #settings{display:none}.clean #tools{padding-bottom:6px}
+#hint{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;margin:0;text-align:center;color:#fff;font:400 22px/1.2 var(--game);text-shadow:2px 2px 0 #0c1024,0 0 6px #0c1024;pointer-events:none;opacity:0;transition:opacity .3s}#hint.on{opacity:1}
+/* Picture and signal cards */
+dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;color:inherit;padding:18px 20px 22px}dialog::backdrop{background:rgba(12,16,36,.72)}
+dialog h2{font-size:34px;font-weight:400;line-height:1.05;margin:0 0 12px;overflow-wrap:anywhere}dialog p{margin:10px 0;overflow-wrap:anywhere}dialog a{color:#1c6470}dialog .main{width:100%;margin-bottom:4px;position:sticky;bottom:0}
+#art{position:relative;aspect-ratio:4/3;background:#10152c;border:3px solid var(--ink);border-radius:8px;overflow:hidden}#art img,#art canvas{position:absolute;inset:0;width:100%;height:100%}#art canvas{image-rendering:pixelated}#art img{object-fit:contain;background:#10152c}
+#scope{width:100%;height:150px;border:3px solid var(--ink);border-radius:8px;display:block}.tag{display:inline-block;background:var(--ink);color:#fff;text-shadow:1.5px 1.5px 0 #0c1024;border-radius:6px;padding:3px 10px;font-size:19px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-size:20px;font-weight:400}dt{color:var(--soft)}dd{margin:0;text-align:right}
+@media(prefers-reduced-motion:no-preference){dialog[open],#settings{animation:pop .16s steps(4)}@keyframes pop{from{transform:scale(.86)}}}
+@media(max-height:560px) and (orientation:landscape){#start{justify-content:flex-start}#title{padding-top:20px}#right{grid-auto-flow:column;align-items:end}#left{grid-auto-flow:column}#box{min-height:0}#more{min-height:0}#tools{padding-bottom:8px}}
 </style></head><body>
 <div id="start">
-<h1>Point at a satellite</h1>
-<p>Hold up your phone. The camera shows the sky, and this works out which satellites are where you're pointing.</p>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="title"><h1>Point at a satellite</h1><p>Hold up your phone and find out what's flying over you.</p></div>
+<div id="menu" class="paper">
 <label>Your place<select id="city"><option value="gps">Use my location</option></select></label>
 <div class="two" id="typed" hidden><label>Latitude<input id="lat" inputmode="text"></label><label>Longitude<input id="lon" inputmode="text"></label></div>
-<label>Show<select id="group"><option value="visual">Brightest</option><option value="stations">Space stations</option><option value="weather">Weather</option><option value="amateur">Amateur radio</option></select></label>
+<fieldset><legend>Look for</legend>
+<label class="pick"><input type="radio" name="group" value="visual" checked><canvas data-kind="hubble"></canvas>Bright</label>
+<label class="pick"><input type="radio" name="group" value="stations"><canvas data-kind="iss"></canvas>Stations</label>
+<label class="pick"><input type="radio" name="group" value="weather"><canvas data-kind="satellite"></canvas>Weather</label>
+<label class="pick"><input type="radio" name="group" value="amateur"><canvas data-kind="cube"></canvas>Radio</label></fieldset>
 <button class="main" id="go">Start camera</button>
 <p id="problem" class="bad" role="alert"></p>
-<p class="small">Your location and camera picture stay on this phone. Satellite lists come from CelesTrak and pictures from Wikimedia. Never point your phone or eyes at the sun, and stop walking while you use this.</p>
+</div>
+<p class="small">Never point your phone or eyes at the sun, and stop walking while you use this. Your location and camera picture stay on this phone. Satellite lists come from CelesTrak, pictures from Wikimedia and lettering from Google Fonts.</p>
 </div>
 <div id="live" hidden>
 <video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Tap a satellite to see its picture."></canvas>
-<div class="bar" id="top"><select id="find" aria-label="Find a satellite"></select><button id="gear">Settings</button><button id="stop">Stop</button></div>
-<div id="settings" hidden>
-<p id="compass" class="small" style="margin:0 0 6px"></p>
-<p class="small" style="margin:0 0 6px"><b>Names in the wrong spot?</b> Close Settings and tap Fix direction.</p>
+<div id="top"><select id="find" aria-label="Find a satellite"></select>
+<button id="full" class="round" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+<button id="gear" class="round" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<button id="stop" class="round" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="settings" class="paper" hidden><h2>Settings</h2>
 <label>Camera width: <span id="fovText"></span><input id="fov" type="range" min="40" max="100" value="66"></label>
-<button id="undo">Undo my adjustment</button></div>
-<div class="bar" id="bottom" aria-live="off"><div id="tools"><div id="left" style="visibility:hidden"><button id="signal">See signal</button><button id="see">See picture</button></div><div id="right"><button id="cancel" hidden>Cancel</button><button id="fix" hidden>Fix direction</button><canvas id="dial" tabindex="0" role="slider" aria-label="Compass" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div></div><p id="name"></p><p id="more"></p><p id="tip" class="small"></p></div>
+<p class="small">Change this if names drift away from things near the edge of the screen.</p>
+<p id="compass" class="small"></p>
+<button id="undo">Undo my direction fix</button></div>
+<p id="hint" role="status"></p>
+<div id="bottom" aria-live="off"><div id="tools"><div id="left" style="visibility:hidden">
+<button id="see"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM4 17l5-6 4 4 3-3 4 5"/></svg>Picture</button>
+<button id="signal"><svg viewBox="0 0 24 24"><path d="M2 12h3l2-7 4 14 4-14 3 7h4"/></svg>Signal</button></div>
+<div id="right"><button id="cancel" hidden>Cancel</button><button id="fix" hidden>Fix direction</button><canvas id="dial" tabindex="0" role="slider" aria-label="Compass" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div></div>
+<div id="box" class="paper"><p id="name"></p><div id="stats"><span><b>Up</b> <span id="sUp"></span></span><span><b>Facing</b> <span id="sWay"></span></span><span><b>Away</b> <span id="sFar"></span></span></div><p id="more"></p><p id="tip" class="small"></p></div></div>
 </div>
-<dialog id="card" aria-labelledby="cardName"><h2 id="cardName"></h2><div id="art"><canvas id="drawing"></canvas></div><p id="what" class="small"></p><p id="facts"></p><button class="main" id="close">Close</button></dialog>
-<dialog id="wave" aria-labelledby="waveName"><h2 id="waveName"></h2><p id="none">No working transmitter is on the public list for this one. Many satellites are switched off, and used rocket stages are silent.</p>
+<dialog id="card" class="paper" aria-labelledby="cardName"><h2 id="cardName"></h2><div id="art"><canvas id="drawing"></canvas></div><p id="what" class="small"></p><p id="facts"></p><button class="main" id="close">Close</button></dialog>
+<dialog id="wave" class="paper" aria-labelledby="waveName"><h2 id="waveName"></h2><p id="none">No working transmitter is on the public list for this one. Many satellites are switched off, and used rocket stages are silent.</p>
 <div id="has"><span class="tag">Calculated, not received</span>
 <label>Signal<select id="channel"></select></label><canvas id="scope" role="img" aria-label="Radio wave drawn at the calculated voltage"></canvas>
 <dl><dt>Voltage (RMS)</dt><dd id="volts"></dd><dt>Power</dt><dd id="dbm"></dd><dt>Tune to</dt><dd id="tune"></dd><dt>Shift from motion</dt><dd id="shift"></dd><dt>Strongest</dt><dd id="best"></dd></dl>
@@ -108,7 +147,7 @@ $("go").onclick = async () => {
   const motion = typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => "denied") : Promise.resolve("granted");
   const camera = navigator.mediaDevices?.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).catch(() => null) : Promise.resolve(null);
   try {
-    const [where, text, moved, stream] = await Promise.all([locate(), orbits($("group").value), motion, camera]).catch(async e => { (await camera)?.getTracks().forEach(t => t.stop()); throw e; });
+    const [where, text, moved, stream] = await Promise.all([locate(), orbits(document.querySelector("input[name=group]:checked").value), motion, camera]).catch(async e => { (await camera)?.getTracks().forEach(t => t.stop()); throw e; });
     place = where; sats = parseTles(text).sats; sats.forEach(s => s.name = plain(s.name));
     age = sats.map(s => Math.abs(Date.now() - s.epoch) / 86400000).sort((a, b) => a - b)[sats.length >> 1];
     decl = declination(place.lat, place.lon, 1970 + Date.now() / 31556952000);
@@ -122,7 +161,7 @@ $("go").onclick = async () => {
 $("stop").onclick = () => {
   running = false; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
   for (const t of ["deviceorientationabsolute", "deviceorientation"]) removeEventListener(t, onTurn);
-  setFixing(false); card.close(); wave.close(); $("live").hidden = true; $("settings").hidden = true; $("start").hidden = false;
+  setFixing(false); if (clean) setClean(false); card.close(); wave.close(); $("live").hidden = true; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); $("start").hidden = false; title();
 };
 
 function update() {
@@ -132,7 +171,7 @@ function update() {
 }
 function choices() {
   const f = $("find"); if (document.activeElement === f) return;
-  f.replaceChildren(new Option(`Find one of ${sky.length} overhead`, ""), ...[...sky].sort((a, b) => b.seen - a.seen || b.v[2] - a.v[2]).map(x => new Option(`${x.s.name}, ${Math.round(elOf(x.v))}° up${x.seen ? ", may be visible" : ""}`, x.s.id)));
+  f.replaceChildren(new Option(`${sky.length} overhead`, ""), ...[...sky].sort((a, b) => b.seen - a.seen || b.v[2] - a.v[2]).map(x => new Option(`${x.s.name}, ${Math.round(elOf(x.v))}° up${x.seen ? ", may be visible" : ""}`, x.s.id)));
   if (target && !sky.some(x => x.s.id === target)) target = ""; f.value = target;
 }
 $("find").onchange = e => { target = e.target.value; e.target.blur(); };
@@ -149,16 +188,42 @@ const CRAFT = {
   debris() { g.beginPath(); [[-30, -8], [-10, -26], [6, -14], [28, -20], [20, 6], [30, 20], [2, 14], [-18, 26]].forEach(p => g.lineTo(...p)); g.closePath(); g.fillStyle = DARK_METAL; g.fill(); g.stroke(); },
   satellite() { panel(-48, -10, 32, 20, PANEL); panel(16, -10, 32, 20, PANEL); box(-16, -2, 32, 4, DARK_METAL); box(-11, -15, 22, 30, FOIL); g.beginPath(); g.arc(0, 17, 9, 0, Math.PI); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.stroke(); },
 };
-function drawCraft(name, x, y, size) { g.save(); g.translate(x, y); g.scale(size / 100, size / 100); g.lineWidth = 1.5; g.strokeStyle = "#0b121b"; CRAFT[kindOf(name)](); g.restore(); }
+CRAFT.cube = () => { box(-17, -17, 34, 34, FOIL); panel(-12, -12, 24, 24, PANEL); g.lineWidth = 3; g.beginPath(); g.moveTo(-17, -17); g.lineTo(-36, -36); g.moveTo(17, -17); g.lineTo(36, -36); g.moveTo(-17, 17); g.lineTo(-36, 36); g.moveTo(17, 17); g.lineTo(36, 36); g.strokeStyle = METAL; g.stroke(); };
+const sprites = {}, still = matchMedia("(prefers-reduced-motion: reduce)");
+function sprite(kind) { // each drawing shrunk to a small picture with hard edges, so it scales up as pixel art
+  if (sprites[kind]) return sprites[kind];
+  const c = document.createElement("canvas"), keep = g; c.width = c.height = 56; g = c.getContext("2d", { willReadFrequently: true });
+  g.translate(28, 28); g.scale(0.54, 0.54); g.lineWidth = 1.9; g.strokeStyle = "#26304a"; CRAFT[kind]();
+  const p = g.getImageData(0, 0, 56, 56); for (let i = 3; i < p.data.length; i += 4) p.data[i] = p.data[i] > 100 ? 255 : 0; g.putImageData(p, 0, 0); g = keep;
+  return sprites[kind] = c;
+}
+function drawCraft(name, x, y, size, pen = g) { const bob = still.matches ? 0 : Math.round(Math.sin(Date.now() / 450)) * 2; pen.imageSmoothingEnabled = false; pen.drawImage(sprite(kindOf(name)), Math.round(x - size / 2), Math.round(y - size / 2 + bob), size, size); }
+const GAME = '"Jersey 15",ui-rounded,system-ui,sans-serif';
+function say(pen, text, x, y, size, color = "#fff", weight = 400) { // light letters with a dark edge and shadow
+  pen.font = `${weight} ${size}px ${GAME}`; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.lineJoin = "round"; pen.lineWidth = 3.5; pen.strokeStyle = "rgba(12,16,36,.8)"; pen.strokeText(text, x + 1, y + 1);
+  pen.fillStyle = "#0c1024"; pen.fillText(text, x + 2, y + 2); pen.fillStyle = color; pen.fillText(text, x, y);
+}
+for (const c of document.querySelectorAll(".pick canvas")) { c.width = c.height = 56; c.getContext("2d").drawImage(sprite(c.dataset.kind), 0, 0); }
+
+// Title screen: stars, the Earth's edge and a passing space station
+function title(now = 0) {
+  if (running) return; const c = $("stars"), k = c.getContext("2d"), W = c.width = Math.ceil(c.clientWidth / 3), H = c.height = Math.ceil(c.clientHeight / 3); c.style.imageRendering = "pixelated";
+  k.fillStyle = "#171d38"; k.fillRect(0, 0, W, H); let n = 11; const rnd = () => (n = n * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < 110; i++) { const x = rnd() * W | 0, y = rnd() * H * 0.8 | 0, s = rnd(); k.fillStyle = s > 0.8 && (still.matches || Math.sin(now / 500 + i) > -0.6) ? "#fff" : s > 0.4 ? "#8d99c9" : "#46528a"; k.fillRect(x, y, s > 0.93 ? 2 : 1, s > 0.93 ? 2 : 1); }
+  const R = W * 1.5, y0 = H * 0.36; for (const [d, color] of [[0, "#2b3a78"], [5, "#2f8f9d"], [10, "#27687f"]]) { k.fillStyle = color; k.beginPath(); k.arc(W / 2, y0 + R + d, R, 0, 7); k.fill(); }
+  const a = still.matches ? 0.5 : (now / 14000 + 0.42) % 1, x = -30 + a * (W + 60), y = H * 0.1 + ((a - 0.5) * 2) ** 2 * 16; k.imageSmoothingEnabled = false; k.drawImage(sprite("iss"), Math.round(x - 28), Math.round(y - 14));
+  if (!still.matches) requestAnimationFrame(title);
+}
 
 const card = $("card"), dial = $("dial"), dg = dial.getContext("2d");
-function drawDial(heading) {
-  const r = Math.min(3, devicePixelRatio || 1), S = 112, c = S / 2; if (dial.width !== S * r) dial.width = dial.height = S * r;
-  dg.setTransform(r, 0, 0, r, 0, 0); dg.clearRect(0, 0, S, S); dg.textAlign = "center"; dg.textBaseline = "middle";
-  dg.beginPath(); dg.arc(c, c, c - 2, 0, 7); dg.fillStyle = "rgba(8,14,22,.85)"; dg.fill(); dg.strokeStyle = "#8ba0b5"; dg.lineWidth = 2; dg.stroke();
-  for (let a = 0; a < 360; a += 30) { const t = (a - heading) * RAD, s = Math.sin(t), k = -Math.cos(t); if (a % 90) { dg.beginPath(); dg.moveTo(c + s * 38, c + k * 38); dg.lineTo(c + s * 44, c + k * 44); dg.stroke(); } else { dg.font = "700 16px system-ui"; dg.fillStyle = a ? "#e9eff5" : "#ff8f80"; dg.fillText("NESW"[a / 90], c + s * 38, c + k * 38); } }
-  dg.fillStyle = "#ffd166"; dg.beginPath(); dg.moveTo(c, 13); dg.lineTo(c - 6, 2); dg.lineTo(c + 6, 2); dg.closePath(); dg.fill();
-  dg.font = "650 17px system-ui"; dg.fillStyle = "#fff"; dg.fillText(Math.round(heading) % 360 + "°", c + 2, c);
+function drawDial(heading) { // see-through: only the ring, marks and letters are drawn
+  const r = Math.min(3, devicePixelRatio || 1), S = 128, c = S / 2; if (dial.width !== Math.round(S * r)) dial.width = dial.height = Math.round(S * r);
+  dg.setTransform(r, 0, 0, r, 0, 0); dg.clearRect(0, 0, S, S);
+  const marks = () => { dg.beginPath(); dg.arc(c, c, 58, 0, 7); for (let a = 0; a < 360; a += 15) { if (a % 90 === 0) continue; const t = (a - heading) * RAD, s = Math.sin(t), k = -Math.cos(t), i = a % 45 ? 53 : 48; dg.moveTo(c + s * i, c + k * i); dg.lineTo(c + s * 58, c + k * 58); } dg.stroke(); };
+  dg.strokeStyle = "rgba(12,16,36,.6)"; dg.lineWidth = 5; marks(); dg.strokeStyle = fixing ? "#7df0c0" : "#fff"; dg.lineWidth = 2; marks();
+  for (let i = 0; i < 4; i++) { const t = (i * 90 - heading) * RAD; say(dg, "NESW"[i], c + Math.sin(t) * 43, c - Math.cos(t) * 43, 26, i ? "#fff" : "#ff8d98"); }
+  dg.fillStyle = "#ff5d6e"; dg.strokeStyle = "#0c1024"; dg.lineWidth = 2; dg.beginPath(); dg.moveTo(c, 16); dg.lineTo(c - 8, 2); dg.lineTo(c + 8, 2); dg.closePath(); dg.fill(); dg.stroke();
+  say(dg, Math.round(heading) % 360 + "°", c + 3, c, 26);
 }
 
 function draw() {
@@ -169,53 +234,71 @@ function draw() {
   const vw = video.videoWidth || W, vh = video.videoHeight || H, scale = Math.max(W / vw, H / vh), f = Math.max(vw, vh) * scale / 2 / Math.tan($("fov").value / 2 * RAD);
   const ax = axes(), at = v => { const d = dot(v, ax.fwd); return d < 0.05 ? null : [W / 2 + f * dot(v, ax.right) / d, H / 2 - f * dot(v, ax.up) / d]; };
   view = { f, ax };
-  g.textAlign = "center"; g.textBaseline = "middle";
-  const say = (t, x, y, font, color) => { g.font = font; g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.75)"; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); };
-  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.5; g.beginPath(); let on = false;
-  for (let z = 0; z <= 360; z += 3) { const c = at(vecOf(z, 0)); if (!c || Math.abs(c[0]) > 9999 || Math.abs(c[1]) > 9999) { on = false; continue; } on ? g.lineTo(...c) : g.moveTo(...c); on = true; } g.stroke();
-  for (let z = 0; z < 360; z += 45) { const c = at(vecOf(z, 0)); if (c) say(["N", "NE", "E", "SE", "S", "SW", "W", "NW"][z / 45], c[0], c[1] + 15, "600 17px system-ui", "#fff"); }
-  for (const [v, t, color] of [[sun, "Sun", "#ffe08a"], [moon, "Moon", "#dfe8f2"]]) { const c = v[2] > -0.01 && at(v); if (!c) continue; g.beginPath(); g.arc(...c, 14, 0, 7); g.strokeStyle = color; g.lineWidth = 2; g.stroke(); say(t, c[0], c[1] + 26, "15px system-ui", color); }
+  const line = () => { g.beginPath(); let on = false; for (let z = 0; z <= 360; z += 3) { const c = at(vecOf(z, 0)); if (!c || Math.abs(c[0]) > 9999 || Math.abs(c[1]) > 9999) { on = false; continue; } on ? g.lineTo(...c) : g.moveTo(...c); on = true; } g.stroke(); };
+  g.strokeStyle = "rgba(12,16,36,.6)"; g.lineWidth = 5; line(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.setLineDash([10, 8]); line(); g.setLineDash([]);
+  const db = dial.getBoundingClientRect(), under = c => Math.hypot(c[0] - db.left - db.width / 2, c[1] + 18 - db.top - db.height / 2) < 82; // keep sky letters out of the see-through compass
+  for (let z = 0; z < 360; z += 45) { const c = at(vecOf(z, 0)); if (c && !under(c)) say(g, ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][z / 45], c[0], c[1] + 18, 26, z ? "#fff" : "#ff8d98"); }
+  for (const [v, t, color] of [[sun, "Sun", "#ffd98a"], [moon, "Moon", "#dfe6ff"]]) { const c = v[2] > -0.01 && at(v); if (!c) continue; for (const [w, s] of [[6, "rgba(12,16,36,.6)"], [3, color]]) { g.beginPath(); g.arc(...c, 16, 0, 7); g.strokeStyle = s; g.lineWidth = w; g.stroke(); } say(g, t, c[0], c[1] + 32, 22, color); }
 
   const cx = W / 2, cy = H / 2, boxes = [], near = [...sky].map(x => ({ ...x, off: angleBetween(x.v, ax.fwd) })).sort((a, b) => a.off - b.off);
   hits = [];
   for (const x of near) {
     const c = at(x.v); if (!c || c[0] < -30 || c[0] > W + 30 || c[1] < -30 || c[1] > H + 30) continue;
-    const pick = x.s.id === target; if (pick) drawCraft(x.s.name, ...c, 110); else { g.beginPath(); g.arc(...c, 6, 0, 7); g.fillStyle = x.seen ? "#ffd166" : "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,.7)"; g.stroke(); }
-    g.font = "15px system-ui"; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (pick ? 58 : 20), b = [c[0] - w, y - 10, c[0] + w, y + 10];
-    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); hits.push({ x, c, b }); say(x.s.name, c[0], y, "15px system-ui", x.seen ? "#ffd166" : "#fff"); } else hits.push({ x, c });
+    const pick = x.s.id === target; if (pick) drawCraft(x.s.name, ...c, 112); else { g.beginPath(); g.moveTo(c[0], c[1] - 9); g.lineTo(c[0] + 9, c[1]); g.lineTo(c[0], c[1] + 9); g.lineTo(c[0] - 9, c[1]); g.closePath(); g.lineWidth = 5; g.strokeStyle = "#0c1024"; g.stroke(); g.fillStyle = x.seen ? "#7df0c0" : "#fff"; g.fill(); }
+    g.font = `400 22px ${GAME}`; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (pick ? 64 : x === near[0] && x.off < 10 && !target ? 38 : 25), b = [c[0] - w, y - 12, c[0] + w, y + 12];
+    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); hits.push({ x, c, b }); say(g, x.s.name, c[0], y, 22, x.seen ? "#7df0c0" : "#fff"); } else hits.push({ x, c });
   }
-  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 34, 0, 7); g.stroke();
-
-  const goal = near.find(x => x.s.id === target);
-  if (goal && goal.off > 6) { // arrow around the target ring, showing which way to move
-    const a = Math.atan2(-dot(goal.v, ax.up), dot(goal.v, ax.right)); g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = "#ffd166"; g.strokeStyle = "rgba(0,0,0,.7)"; g.beginPath(); g.moveTo(74, 0); g.lineTo(48, -15); g.lineTo(48, 15); g.closePath(); g.stroke(); g.fill(); g.restore();
+  const goal = near.find(x => x.s.id === target), locked = !fixing && (goal ? goal.off <= 6 && goal : near[0]?.off < 10 && near[0]), spot = locked && at(locked.v);
+  // Corner brackets rest in the middle and snap onto the satellite you're pointing at
+  const wish = spot ? [spot[0], spot[1], locked === goal ? 50 : 22] : [cx, cy, 40], ease = still.matches ? 1 : 0.3; lock = lock.map((v, i) => v + (wish[i] - v) * ease);
+  const corners = () => { g.beginPath(); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = lock[0] + i * lock[2], y = lock[1] + j * lock[2]; g.moveTo(x, y - j * 12); g.lineTo(x, y); g.lineTo(x - i * 12, y); } g.stroke(); };
+  g.lineJoin = "miter"; g.strokeStyle = "rgba(12,16,36,.75)"; g.lineWidth = 8; corners(); g.strokeStyle = spot ? "#ff5d6e" : "#fff"; g.lineWidth = 4; corners();
+  if (goal && goal.off > 6 && !fixing) { // arrow showing which way to move
+    const a = Math.atan2(-dot(goal.v, ax.up), dot(goal.v, ax.right)), push = still.matches ? 0 : Math.round(Math.sin(Date.now() / 160) * 3); g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = "#ff5d6e"; g.strokeStyle = "#0c1024"; g.lineWidth = 6; g.beginPath(); g.moveTo(98 + push, 0); g.lineTo(68 + push, -20); g.lineTo(76 + push, 0); g.lineTo(68 + push, 20); g.closePath(); g.stroke(); g.fill(); g.restore();
   }
   drawDial(headingOf(ax)); if (wave.open) drawSignal();
-  tell(near, goal);
+  tell(near, goal); typeOut();
 }
-let told = 0;
+let told = 0, lock = [innerWidth / 2, innerHeight / 2, 40], speech = { key: "", text: "", from: 0 };
+function speak(key, text) { if (speech.key !== key) speech = { key, text, from: Date.now() }; speech.text = text; }
+function typeOut() { // letters appear one by one when the subject changes
+  const n = still.matches ? speech.text.length : Math.floor((Date.now() - speech.from) / 16), s = speech.text.slice(0, n), m = $("more"); if (m.textContent !== s) m.textContent = s;
+}
 let hits = [], current = null, fixing = false, before = 0;
 function setFixing(on) {
   fixing = on; $("fix").textContent = on ? "Done" : "Fix direction"; $("fix").classList.toggle("main", on); $("cancel").hidden = !on; told = 0;
 }
-$("fix").onclick = () => { if (!fixing) { before = nudge; $("settings").hidden = true; } setFixing(!fixing); };
+// Full screen needs a tap, so it starts from Done or the full screen button. iPhones may refuse; the controls still hide.
+let clean = false, hintTimer = 0;
+function setClean(on, message) {
+  clean = on; $("live").classList.toggle("clean", on); clearTimeout(hintTimer); $("hint").textContent = on ? message : ""; $("hint").classList.toggle("on", on); if (on) hintTimer = setTimeout(() => $("hint").classList.remove("on"), 5000);
+  const page = document.documentElement;
+  if (on) { $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); canvas.focus({ preventScroll: true }); page.requestFullscreen?.({ navigationUI: "hide" })?.catch(() => { }); }
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+}
+$("full").onclick = () => setClean(true, "Tap the sky to bring back the controls");
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && clean) setClean(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && clean && !card.open && !wave.open) setClean(false); });
+$("fix").onclick = () => { if (!fixing) { before = nudge; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); } const done = fixing; setFixing(!fixing); if (done && northShift !== null) setClean(true, "Direction locked! Tap the sky to bring back the controls"); };
 $("cancel").onclick = () => { nudge = before; setFixing(false); $("fix").focus(); };
 function tell(near, goal) {
   if (Date.now() - told < 250) return; told = Date.now();
   const facts = x => `${Math.round(elOf(x.v))}° up in the ${compass(azOf(x.v))}, ${Math.round(x.km).toLocaleString()} km away. ${x.seen ? "You may be able to see it." : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it."}`;
   const close = near.filter(x => x.off < 10); current = goal || close[0] || null; $("left").style.visibility = current ? "visible" : "hidden"; if (card.open) { const x = sky.find(o => o.s.id === card.dataset.id); $("facts").textContent = x ? facts(x) : "It has gone below the horizon."; }
-  if (goal && goal.off > 6) { $("name").textContent = `Follow the arrow to ${goal.s.name}`; $("more").textContent = `${Math.round(goal.off)}° to go. ` + facts(goal); }
-  else if (goal || close.length) { const x = goal || close[0], others = close.filter(o => o !== x).slice(0, 2).map(o => o.s.name); $("name").textContent = x.s.name; $("more").textContent = facts(x) + (others.length ? ` Also close: ${others.join(", ")}.` : ""); }
-  else if (elOf(view.ax.fwd) < -35) { $("name").textContent = "The camera is pointing at the ground"; $("more").textContent = "Lift the phone up, as if you're taking a photo of the sky."; }
-  else { $("name").textContent = "Nothing from this list here"; $("more").textContent = `Move the ring around the sky, or choose one above.`; }
+  const x = goal || close[0], state = o => o.seen ? "You may be able to see it!" : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it.";
+  let name, text, stats = !fixing && x;
+  if (goal && goal.off > 6) { name = goal.s.name; text = `Follow the arrow! ${Math.round(goal.off)}° to go.`; }
+  else if (x) { const others = close.filter(o => o !== x).slice(0, 2).map(o => o.s.name); name = x.s.name; text = state(x) + (others.length ? ` Also close: ${others.join(", ")}.` : ""); }
+  else if (elOf(view.ax.fwd) < -35) { name = "That's the ground!"; text = "Lift the phone up, as if you're taking a photo of the sky."; }
+  else { name = "Nothing here"; text = "Look around the sky, or pick a satellite from the list at the top."; }
+  if (fixing) { const up = elOf(moon) > 3; name = up ? "Line up the moon" : "Line up a direction you know";
+    text = up ? `Point at the real moon, ${compass(azOf(moon))} and ${Math.round(elOf(moon))}° up. Drag until the Moon label sits on it, then tap Done.` : "The moon isn't up. Face a direction you're sure of, such as north. Drag until its letter is at the top of the compass, then tap Done."; }
+  $("name").textContent = name; $("stats").hidden = !stats; if (stats) { $("sUp").textContent = Math.round(elOf(x.v)) + "°"; $("sWay").textContent = compass(azOf(x.v)); $("sFar").textContent = Math.round(x.km).toLocaleString() + " km"; }
+  speak(name + (goal && goal.off > 6) + fixing, text);
   const flat = sensor && northShift === null;
-  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "Names in the wrong spot? Tap Fix direction.";
+  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "";
+  if (fixing) $("left").style.visibility = "hidden";
   const locked = !!sensor && !fixing; $("fix").hidden = !sensor; dial.classList.toggle("locked", locked); dial.setAttribute("aria-disabled", locked);
-  if (fixing) {
-    const up = elOf(moon) > 3; $("left").style.visibility = "hidden"; $("name").textContent = up ? "Line up the moon" : "Line up a direction you know";
-    $("more").textContent = up ? `Point at the real moon, ${compass(azOf(moon))} and ${Math.round(elOf(moon))}° up. Drag until the Moon label sits on it, then tap Done.` : "The moon isn't up. Face a direction you're sure of, such as north. Drag until its letter is at the top of the compass, then tap Done.";
-    $("tip").textContent = "Drag the sky or the round compass.";
-  }
   const h = Math.round(headingOf(view.ax)) % 360; dial.setAttribute("aria-valuenow", h); dial.setAttribute("aria-valuetext", `${h} degrees, ${compass(h)}`);
   $("compass").textContent = `Compass corrected by ${Math.abs(decl).toFixed(0)}° ${decl < 0 ? "west" : "east"} for your place. Your adjustment: ${Math.round((nudge + 540) % 360 - 180)}°.`;
 }
@@ -235,7 +318,7 @@ dial.onpointerdown = e => { grip = gripAngle(e); dial.setPointerCapture(e.pointe
 dial.onpointermove = e => { if (!dial.hasPointerCapture(e.pointerId)) return; const a = gripAngle(e); if (a !== null && grip !== null) turnView(-(mod(a - grip + 180, 360) - 180)); if (a !== null) grip = a; }; // the ring follows the finger
 dial.onpointerup = dial.onpointercancel = () => { grip = null; };
 dial.onkeydown = e => { const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key]; if (d) { e.preventDefault(); turnView(d); } };
-const wave = $("wave"), still = matchMedia("(prefers-reduced-motion: reduce)"); let tuned = null;
+const wave = $("wave"); let tuned = null;
 function openSignal(x) {
   target = x.s.id; $("find").value = target; tuned = { s: x.s, list: RADIO[x.s.id] || [], read: 0 }; $("waveName").textContent = x.s.name; $("none").hidden = tuned.list.length > 0; $("has").hidden = !tuned.list.length;
   $("channel").replaceChildren(...tuned.list.map(([hz, use], i) => new Option(`${(hz / 1e6).toFixed(3)} MHz, ${use}`, i))); $("watts").value = x.s.id === "25544" ? "5" : "1"; wave.showModal(); drawSignal();
@@ -248,9 +331,9 @@ function drawSignal() {
     $("shift").textContent = `${khz >= 0 ? "+" : "−"}${Math.abs(khz).toFixed(2)} kHz, ${s.rate < 0 ? "coming closer" : "moving away"}`; $("best").textContent = !b ? "This pass is over" : b.when === now ? "Now, it's getting weaker" : `${voltText(b.volts)} at ${new Date(b.when).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`; }
   const c = $("scope"), k = c.getContext("2d"), r = Math.min(3, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if (c.width !== Math.round(W * r)) { c.width = Math.round(W * r); c.height = Math.round(H * r); }
   const peak = s.el > 0 ? s.volts * Math.SQRT2 : 0, full = roundUp(s.volts * Math.SQRT2), mid = H / 2, cycles = 4, turn = still.matches ? 0 : now / 700;
-  k.setTransform(r, 0, 0, r, 0, 0); k.fillStyle = "#050914"; k.fillRect(0, 0, W, H); k.strokeStyle = "#26384b"; k.lineWidth = 1; k.beginPath(); for (let i = 1; i < 8; i++) { k.moveTo(W * i / 8, 0); k.lineTo(W * i / 8, H); } for (let i = 1; i < 4; i++) { k.moveTo(0, H * i / 4); k.lineTo(W, H * i / 4); } k.stroke();
-  k.strokeStyle = "#ffd166"; k.lineWidth = 2; k.beginPath(); for (let x = 0; x <= W; x += 2) k.lineTo(x, mid - Math.sin(x / W * cycles * TAU - turn) * peak / full * (H / 2 - 22)); k.stroke();
-  k.font = "13px system-ui"; k.fillStyle = "#d3dde6"; k.textAlign = "left"; k.textBaseline = "top"; k.fillText("+" + voltText(full), 6, 4); k.textBaseline = "bottom"; k.fillText("−" + voltText(full), 6, H - 4); k.textAlign = "right"; k.fillText(`${(cycles / hz * 1e9).toPrecision(3)} ns across, slowed down`, W - 6, H - 4);
+  k.setTransform(r, 0, 0, r, 0, 0); k.fillStyle = "#10152c"; k.fillRect(0, 0, W, H); k.strokeStyle = "#2c3763"; k.lineWidth = 1; k.beginPath(); for (let i = 1; i < 8; i++) { k.moveTo(W * i / 8, 0); k.lineTo(W * i / 8, H); } for (let i = 1; i < 4; i++) { k.moveTo(0, H * i / 4); k.lineTo(W, H * i / 4); } k.stroke();
+  k.strokeStyle = "#7df0c0"; k.lineWidth = 3; k.beginPath(); for (let x = 0; x <= W; x += 2) k.lineTo(x, mid - Math.sin(x / W * cycles * TAU - turn) * peak / full * (H / 2 - 22)); k.stroke();
+  k.font = `400 18px ${GAME}`; k.fillStyle = "#e6ebff"; k.textAlign = "left"; k.textBaseline = "top"; k.fillText("+" + voltText(full), 6, 4); k.textBaseline = "bottom"; k.fillText("−" + voltText(full), 6, H - 4); k.textAlign = "right"; k.fillText(`${(cycles / hz * 1e9).toPrecision(3)} ns across, slowed down`, W - 6, H - 4);
 }
 $("channel").onchange = $("watts").onchange = () => { tuned.read = 0; drawSignal(); };
 $("signal").onclick = () => { if (current) openSignal(current); };
@@ -258,8 +341,8 @@ $("closeWave").onclick = () => wave.close(); wave.onclick = e => { if (e.target 
 function openPicture(x) {
   target = x.s.id; $("find").value = target; card.dataset.id = target; $("cardName").textContent = x.s.name; $("facts").textContent = ""; told = 0;
   $("art").querySelector("img")?.remove(); card.showModal();
-  const d = $("drawing"), keep = g, r = Math.min(3, devicePixelRatio || 1); d.width = d.clientWidth * r; d.height = d.clientHeight * r;
-  g = d.getContext("2d"); drawCraft(x.s.name, d.width / 2, d.height / 2, d.height * 0.8); g = keep;
+  const d = $("drawing"), r = Math.min(3, devicePixelRatio || 1); d.width = d.clientWidth * r; d.height = d.clientHeight * r;
+  const size = Math.floor(d.height * 0.85); drawCraft(x.s.name, d.width / 2, d.height / 2, size, d.getContext("2d"));
   const p = pictureOf(x.s.name), what = $("what");
   if (!p) { what.textContent = "A general drawing, not a photo of this exact object."; return; }
   what.textContent = "Loading the picture…"; const im = new Image(), id = target; im.alt = p.what; im.referrerPolicy = "no-referrer";
@@ -272,17 +355,18 @@ $("see").onclick = () => { if (current) openPicture(current); };
 function tap(px, py) { // nearest dot, drawing or name within a fingertip
   let best = null, far = 34;
   for (const { x, c, b } of hits) { const d = b && px > b[0] && px < b[2] && py > b[1] && py < b[3] ? 0 : Math.hypot(px - c[0], py - c[1]) - (x.s.id === target ? 22 : 0); if (d < far) { far = d; best = x; } }
-  if (best) openPicture(best);
+  if (best) openPicture(best); else if (clean) setClean(false);
 }
 let drag = null;
 canvas.onpointerdown = e => { drag = [e.clientX, e.clientY, false]; canvas.setPointerCapture(e.pointerId); };
 canvas.onpointermove = e => { if (!drag || !drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 9) return; move(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY, true]; };
 canvas.onpointerup = e => { if (drag && !drag[2] && !fixing) tap(e.clientX, e.clientY); drag = null; }; canvas.onpointercancel = () => { drag = null; };
 canvas.onkeydown = e => { const m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (m) { e.preventDefault(); move(...m); } };
-$("gear").onclick = () => { $("settings").hidden = !$("settings").hidden; };
+$("gear").onclick = () => { $("settings").hidden = !$("settings").hidden; $("gear").setAttribute("aria-expanded", !$("settings").hidden); };
 $("undo").onclick = () => { nudge = 0; };
 $("fov").oninput = () => { $("fovText").textContent = $("fov").value + "°"; }; $("fov").oninput();
 $("city").append(...CITIES.map((c, i) => new Option(c[0], i)), new Option("Type it in", "typed"));
 $("city").onchange = () => { $("typed").hidden = $("city").value !== "typed"; };
+title(); addEventListener("resize", () => { if (still.matches) title(); });
 if (!isSecureContext) { $("problem").textContent = "The camera and compass only work on a secure (https) address."; }
 </script></body></html>
