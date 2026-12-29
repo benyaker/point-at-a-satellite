@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171d38">
-<title>Point at a satellite</title>
+<title>ST4R: stars, planets, planes and satellites above you</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
 <style>
 :root{--ink:#26304a;--soft:#525d75;--paper:#f7f5ea;--shade:#cdcab6;--night:#171d38;--red:#d2374a;--redlow:#8e1f33;--teal:#2f8f9d;--mint:#7df0c0;--game:"Jersey 15",ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
@@ -20,17 +20,18 @@ label{display:grid;gap:4px;margin:12px 0;font-size:20px;font-weight:400}.small{f
 /* Title screen */
 #start{position:relative;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px;padding:max(24px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));overflow:hidden}
 #stars{position:absolute;inset:0;width:100%;height:100%}#start>:not(#stars){position:relative;width:100%;max-width:420px}
-#title{margin:auto 0;padding:118px 0 8px;text-align:center;color:#fff}h1{font-size:clamp(46px,16vw,72px);font-weight:400;line-height:.82;margin:0;text-shadow:3px 3px 0 var(--red),6px 6px 0 #0c1024}#title p{margin:16px auto 0;max-width:32ch;font-size:16px;text-shadow:1px 1px 0 #0c1024}
-#menu{padding:12px 18px 20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin:0 0 12px}
+#title{margin:auto 0;padding:118px 0 8px;text-align:center;color:#fff}h1{font-size:clamp(96px,38vw,168px);font-weight:400;line-height:.82;margin:0;text-shadow:3px 3px 0 var(--red),6px 6px 0 #0c1024}#title p{margin:16px auto 0;max-width:32ch;font-size:16px;text-shadow:1px 1px 0 #0c1024}
+#menu{padding:12px 18px 20px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin:0 0 12px}.two .wide{grid-column:1/-1}
 fieldset{border:0;padding:0;margin:12px 0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}legend{font-size:20px;font-weight:400;padding:0;margin-bottom:4px}
 .pick{position:relative;margin:0;justify-items:center;text-align:center;font-size:18px;line-height:1.05;gap:2px;padding:6px 2px 8px;border:2px solid var(--shade);border-radius:10px;background:#fff;cursor:pointer}.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .pick canvas{width:48px;height:48px;image-rendering:pixelated}.pick:has(:checked){border-color:var(--ink);background:#d9f0ec;box-shadow:0 3px 0 var(--ink)}.pick:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
-#menu .main{width:100%;font-size:26px;min-height:54px}#start>.small{color:#c9d0e6;margin:0;font-size:13px}
+fieldset.modes{margin-bottom:12px}#menu .main{width:100%;font-size:26px;min-height:54px}#start>.small a{color:inherit}#start>.small{color:#c9d0e6;margin:0;font-size:13px}
 /* Sky screen */
 #live{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#0c1024,#232c58 70%,#3f4a7c)}
 video,#sky{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover}#sky,#dial{touch-action:none}
 #top{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px 10px;pointer-events:none}#top>*{pointer-events:auto}
 #top select{flex:1;min-width:0;width:0;max-width:520px}#top select,.round{background-color:rgba(23,29,56,.62);color:#fff;border:2px solid rgba(255,255,255,.75);text-shadow:1.5px 1.5px 0 #0c1024;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#modes{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 56px);left:10px;right:10px;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#modes button{min-height:44px;padding:4px 0;font-size:clamp(16px,5.1vw,20px);color:#fff;background:rgba(23,29,56,.62);border:2px solid rgba(255,255,255,.75);box-shadow:none;text-shadow:1.5px 1.5px 0 #0c1024;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}#modes button:active{transform:scale(.96)}#modes [aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--ink);text-shadow:1.5px 1.5px 0 var(--shade)}
 .round{width:46px;padding:0;border-radius:50%;box-shadow:none;display:grid;place-items:center;flex:none}.round:active{transform:scale(.92)}.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}#full{margin-left:auto}
 #bottom{position:absolute;left:0;right:0;bottom:0;padding:0 10px max(12px,env(safe-area-inset-bottom));max-width:620px;margin:0 auto;pointer-events:none}#bottom button,#bottom #dial,#box{pointer-events:auto}
 #tools{display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px 12px}#left,#right{display:grid;gap:12px}#left{justify-items:start}#right{justify-items:center;margin-left:auto}#left button{display:flex;align-items:center;gap:8px}#left svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:square}
@@ -39,7 +40,7 @@ video,#sky{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cov
 #stats{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0 2px;font-size:20px;font-weight:400}#stats b{color:#20717d;font-weight:400}#more{margin:4px 0 0;font-size:21px;line-height:1.15;font-weight:400;min-height:2.3em}#tip{margin:6px 0 0}#tip:empty{display:none}
 #settings{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);right:10px;left:10px;max-width:420px;margin-left:auto;padding:16px 20px;z-index:2}#settings h2{font-size:30px;font-weight:400;margin:0 0 8px}#settings p{margin:0 0 8px}
 /* Full screen: only the sky, the names and the compass */
-.clean #top,.clean #box,.clean #left,.clean #fix,.clean #settings{display:none}.clean #tools{padding-bottom:6px}
+.clean #top,.clean #modes,.clean #box,.clean #left,.clean #fix,.clean #settings{display:none}.clean #tools{padding-bottom:6px}
 #hint{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;margin:0;text-align:center;color:#fff;font:400 22px/1.2 var(--game);text-shadow:2px 2px 0 #0c1024,0 0 6px #0c1024;pointer-events:none;opacity:0;transition:opacity .3s}#hint.on{opacity:1}
 /* Picture, signal and packet cards */
 dialog{width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;color:inherit;padding:18px 20px 22px}dialog::backdrop{background:rgba(12,16,36,.72)}
@@ -49,15 +50,20 @@ dialog h2{font-size:34px;font-weight:400;line-height:1.05;margin:0 0 12px;overfl
 .tag{display:inline-block;background:var(--ink);color:#fff;text-shadow:1.5px 1.5px 0 #0c1024;border-radius:6px;padding:3px 10px;font-size:19px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-size:20px;font-weight:400}dt{color:var(--soft)}dd{margin:0;text-align:right}
 @media(prefers-reduced-motion:no-preference){dialog[open],#settings{animation:pop .16s steps(4)}@keyframes pop{from{transform:scale(.86)}}}
-@media(max-height:560px) and (orientation:landscape){#start{justify-content:flex-start}#title{padding-top:20px}#right{grid-auto-flow:column;align-items:end}#left{grid-auto-flow:column}#box{min-height:0}#more{min-height:0}#tools{padding-bottom:8px}}
+@media(max-height:560px) and (orientation:landscape){#start{justify-content:flex-start}#title{padding-top:20px}#top select{max-width:160px}#modes{top:max(10px,env(safe-area-inset-top));left:180px;right:178px;margin:0;max-width:400px}#modes button{font-size:17px}#bottom{max-width:none;display:flex;align-items:flex-end;justify-content:space-between}#box{order:-1;width:40%;min-height:0;padding:12px 16px}#more{min-height:0}#tools{gap:12px;padding-bottom:0}}
 </style></head><body>
 <div id="start">
 <canvas id="stars" aria-hidden="true"></canvas>
-<div id="title"><h1>Point at a satellite</h1><p>Hold up your phone and find out what's flying over you.</p></div>
+<div id="title"><h1>ST4R</h1><p>Point your phone at the sky and see the stars, planets, planes and satellites above you.</p></div>
 <div id="menu" class="paper">
 <label>Your place<select id="city"><option value="gps">Use my location</option></select></label>
-<div class="two" id="typed" hidden><label>Latitude<input id="lat" inputmode="text"></label><label>Longitude<input id="lon" inputmode="text"></label></div>
-<fieldset><legend>Look for</legend>
+<div class="two" id="typed" hidden><label>Latitude<input id="lat" inputmode="text"></label><label>Longitude<input id="lon" inputmode="text"></label><label class="wide">Height above sea, in meters (optional)<input id="high" inputmode="text"></label></div>
+<fieldset class="modes"><legend>Look for</legend>
+<label class="pick"><input type="radio" name="mode" value="stars" checked><canvas data-kind="star"></canvas>Stars</label>
+<label class="pick"><input type="radio" name="mode" value="planets"><canvas data-kind="saturn"></canvas>Planets</label>
+<label class="pick"><input type="radio" name="mode" value="planes"><canvas data-kind="jet"></canvas>Planes</label>
+<label class="pick"><input type="radio" name="mode" value="satellites"><canvas data-kind="satellite"></canvas>Satellites</label></fieldset>
+<fieldset id="groups" hidden><legend>Which satellites</legend>
 <label class="pick"><input type="radio" name="group" value="visual" checked><canvas data-kind="hubble"></canvas>Bright</label>
 <label class="pick"><input type="radio" name="group" value="stations"><canvas data-kind="iss"></canvas>Stations</label>
 <label class="pick"><input type="radio" name="group" value="weather"><canvas data-kind="satellite"></canvas>Weather</label>
@@ -65,14 +71,15 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-s
 <button class="main" id="go">Start camera</button>
 <p id="problem" class="bad" role="alert"></p>
 </div>
-<p class="small">Never point your phone or eyes at the sun, and stop walking while you use this. Your location and camera picture stay on this phone. Satellite lists come from CelesTrak, packets from SatNOGS volunteers, pictures from Wikimedia and lettering from Google Fonts.</p>
+<p class="small">Never point your phone or eyes at the sun, and stop walking while you use this. Your camera picture stays on this phone. So does your location, except for planes: then a rough position, rounded to about 10 km, is sent to get the list. Planes come from <a href="https://adsb.fi/" target="_blank" rel="noopener noreferrer">adsb.fi</a>, stars from the <a href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noopener noreferrer">HYG Database</a> (CC BY-SA 4.0), constellation lines from d3-celestial, satellite lists from CelesTrak, packets from SatNOGS volunteers, pictures from Wikimedia and lettering from Google Fonts.</p>
 </div>
 <div id="live" hidden>
-<video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Tap a satellite to see its picture."></canvas>
-<div id="top"><select id="find" aria-label="Find a satellite"></select>
+<video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with names. Tap something to see its picture."></canvas>
+<div id="top"><select id="find" aria-label="Find something in the sky"></select>
 <button id="full" class="round" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
 <button id="gear" class="round" aria-label="Settings" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
 <button id="stop" class="round" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="modes" role="group" aria-label="Look for"><button data-mode="stars">Stars</button><button data-mode="planets">Planets</button><button data-mode="planes">Planes</button><button data-mode="satellites">Satellites</button></div>
 <div id="settings" class="paper" hidden><h2>Settings</h2>
 <label>Camera width: <span id="fovText"></span><input id="fov" type="range" min="40" max="100" value="66"></label>
 <p class="small">Change this if names drift away from things near the edge of the screen.</p>
@@ -86,7 +93,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-s
 <div id="right"><button id="cancel" hidden>Cancel</button><button id="fix" hidden>Fix direction</button><canvas id="dial" tabindex="0" role="slider" aria-label="Compass" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div></div>
 <div id="box" class="paper"><p id="name"></p><div id="stats"><span><b>Up</b> <span id="sUp"></span></span><span><b>Facing</b> <span id="sWay"></span></span><span><b>Away</b> <span id="sFar"></span></span></div><p id="more"></p><p id="tip" class="small"></p></div></div>
 </div>
-<dialog id="card" class="paper" aria-labelledby="cardName"><h2 id="cardName"></h2><div id="art"><canvas id="drawing"></canvas></div><p id="what" class="small"></p><p id="facts"></p><button class="main" id="close">Close</button></dialog>
+<dialog id="card" class="paper" aria-labelledby="cardName"><h2 id="cardName"></h2><div id="art"><canvas id="drawing"></canvas></div><p id="what" class="small"></p><p id="facts"></p><dl id="details"></dl><p id="source" class="small"></p><button class="main" id="close">Close</button></dialog>
 <dialog id="wave" class="paper" aria-labelledby="waveName"><h2 id="waveName"></h2><p id="none">No working transmitter is on the public list for this one. Many satellites are switched off, and used rocket stages are silent.</p>
 <div id="has"><span class="tag">Calculated, not received</span>
 <label>Signal<select id="channel"></select></label><canvas id="scope" role="img" aria-label="Radio wave drawn at the calculated voltage"></canvas>
@@ -98,18 +105,56 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:12px 0;font-s
 <span id="postTag" class="tag">Really received</span><p id="postNote" role="status"></p><ul id="mail"></ul>
 <p id="postFrom" class="small"></p>
 <button class="main" id="closePost">Close</button></dialog>
-<script src="radio.js"></script><script src="core.js"></script>
+<script src="radio.js"></script><script src="core.js"></script><script src="modes.js"></script><script src="stars.js"></script>
 <script>
 "use strict";
 let g;
 const $ = id => document.getElementById(id), canvas = $("sky"), video = $("video");
 g = canvas.getContext("2d");
-const CITIES = [["New York", 40.71, -74.01], ["Boston", 42.36, -71.06], ["Washington DC", 38.91, -77.04], ["Miami", 25.76, -80.19], ["Chicago", 41.88, -87.63], ["Dallas", 32.78, -96.8], ["Denver", 39.74, -104.99], ["Los Angeles", 34.05, -118.24], ["Seattle", 47.61, -122.33], ["London", 51.51, -0.13]];
+const CITIES = [["New York", 40.71, -74.01, 10], ["Boston", 42.36, -71.06, 10], ["Washington DC", 38.91, -77.04, 20], ["Miami", 25.76, -80.19, 2], ["Chicago", 41.88, -87.63, 180], ["Dallas", 32.78, -96.8, 130], ["Denver", 39.74, -104.99, 1610], ["Los Angeles", 34.05, -118.24, 90], ["Seattle", 47.61, -122.33, 50], ["London", 51.51, -0.13, 15]];
 const WORD = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], compass = az => WORD[Math.round(az / 45) % 8];
 const plain = n => n.replace(/ R\/B.*$/, " (used rocket stage)").replace(/ DEB.*$/, " (debris)");
 let place = null, sats = [], sky = [], sun, moon, dark = false, running = false, target = "", age = 0;
 let sensor = null, northShift = null, blocked = false, manual = { az: 180, el: 35 }, nudge = 0, decl = 0, view = null;
 
+let mode = "stars", loading = "";
+const LOOK = {
+  stars: { one: "a star or constellation", count: n => `${n} up now`, order: (a, b) => !!a.s.con - !!b.s.con || (a.s.con ? a.s.name < b.s.name ? -1 : 1 : a.s.star[3] - b.s.star[3]), label: x => `${x.s.name}${x.s.con ? " (constellation)" : ""}, ${Math.round(elOf(x.v))}° up`, gone: "It has gone below the horizon." },
+  planes: { one: "a plane", count: n => `${n} plane${n === 1 ? "" : "s"} near you`, order: (a, b) => a.km - b.km, label: x => `${x.s.name}, ${away(x.km)} away`, gone: "It has flown out of range." },
+  satellites: { one: "a satellite", count: n => `${n} overhead`, order: (a, b) => b.seen - a.seen || b.v[2] - a.v[2], label: x => `${x.s.name}, ${Math.round(elOf(x.v))}° up${x.seen ? ", may be visible" : ""}`, gone: "It has gone below the horizon." },
+  planets: { one: "a planet", count: n => `${n} up now`, order: (a, b) => b.seen - a.seen || b.v[2] - a.v[2], label: x => `${x.s.name}, ${Math.round(elOf(x.v))}° up${x.seen ? ", may be visible" : ""}`, gone: "It has gone below the horizon." },
+};
+const away = km => km >= 1e11 ? `${Math.round(km / LIGHT_YEAR).toLocaleString()} light-years` : km >= 1e6 ? `${Math.round(km / 1e6).toLocaleString()} million km` : `${km < 10 ? km.toFixed(1) : Math.round(km).toLocaleString()} km`;
+const clock = ms => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+async function loadSatellites() {
+  loading = "Loading satellites…";
+  try { sats = parseTles(await orbits(document.querySelector("input[name=group]:checked").value)).sats; sats.forEach(s => s.name = plain(s.name)); age = sats.map(s => Math.abs(Date.now() - s.epoch) / 86400000).sort((a, b) => a - b)[sats.length >> 1]; loading = ""; }
+  catch (e) { loading = e.message; throw e; }
+}
+function setMode(m) {
+  mode = m; target = ""; sky = []; current = null; told = 0; for (const b of document.querySelectorAll("#modes button")) b.setAttribute("aria-pressed", b.dataset.mode === m);
+  $("signal").hidden = $("packets").hidden = m !== "satellites"; document.querySelector(`input[name=mode][value=${m}]`).checked = true; $("groups").hidden = m !== "satellites";
+  if (!running) return; if (m === "satellites" && !sats.length) loadSatellites().then(refresh, () => { }); if (m === "planes") askPlanes(); refresh();
+}
+function refresh() { update(); choices(); }
+// Live planes, through a small relay because web pages can't read adsb.fi directly (tools/relay.py)
+const RELAY = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "planes" : "";
+let fleet = new Map(), heard = 0, trouble = false, poll = 0;
+async function askPlanes() {
+  clearTimeout(poll); if (!running || mode !== "planes" || !RELAY) return; const here = place;
+  if (!document.hidden) try {
+    const r = await fetch(`${RELAY}?lat=${here.lat.toFixed(1)}&lon=${here.lon.toFixed(1)}`, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(); const list = (await r.json()).planes; if (place !== here) return;
+    const now = Date.now(), first = !heard;
+    for (const p of list) { // glide from the old guess to the new position instead of jumping
+      const when = now - p.age * 1000, old = fleet.get(p.id), was = old && whereIs(old, now), is = planeAt(p, p.age), off = was && Math.abs(was.lat - is.lat) + Math.abs(was.lon - is.lon) < 0.05 ? [was.lat - is.lat, was.lon - is.lon, was.km - is.km] : [0, 0, 0];
+      fleet.set(p.id, { p, when, off, from: now, name: p.flight || p.reg || (p.type ? `${p.type} plane` : "Unnamed plane") });
+    }
+    heard = now; trouble = false; if (first && mode === "planes") refresh();
+  } catch { trouble = true; }
+  clearTimeout(poll); if (running && mode === "planes") poll = setTimeout(askPlanes, 10000);
+}
+function whereIs(o, now) { const q = planeAt(o.p, (now - o.when) / 1000), k = Math.exp(-(now - o.from) / 1200); return { lat: q.lat + o.off[0] * k, lon: q.lon + o.off[1] * k, km: q.km + o.off[2] * k }; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) askPlanes(); });
 async function orbits(group) {
   const key = "orbits-" + group; let saved = null;
   try { saved = JSON.parse(localStorage.getItem(key)); } catch { }
@@ -127,10 +172,13 @@ function locate() {
   if (c === "typed") {
     const lat = Number($("lat").value), lon = Number($("lon").value);
     if (!$("lat").value.trim() || !$("lon").value.trim() || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) return Promise.reject(new Error("Type a latitude from -90 to 90 and a longitude from -180 to 180."));
-    return Promise.resolve({ lat, lon });
+    const m = Number($("high").value); if (!(m >= -500 && m <= 9000)) return Promise.reject(new Error("Type a height from -500 to 9000 meters, or leave it empty.")); return Promise.resolve({ lat, lon, km: m / 1000 });
   }
-  if (c !== "gps") return Promise.resolve({ lat: CITIES[c][1], lon: CITIES[c][2] });
-  return new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), () => no(new Error("Your location wasn't shared. Pick a city instead.")), { timeout: 15000, maximumAge: 600000 }) : no(new Error("This browser can't share your location. Pick a city instead.")));
+  if (c !== "gps") return Promise.resolve({ lat: CITIES[c][1], lon: CITIES[c][2], km: CITIES[c][3] / 1000 });
+  if (!navigator.geolocation) return Promise.reject(new Error("This browser can't share your location. Pick a city instead."));
+  // Planes are close, so being a kilometer off matters. Ask for the exact spot, and take a rough one if that's too slow.
+  const ask = (exact, wait) => new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude, km: (p.coords.altitude || 0) / 1000 }), no, { enableHighAccuracy: exact, timeout: wait, maximumAge: 300000 }));
+  return ask(true, 10000).catch(e => { if (e.code === 1) throw e; return ask(false, 10000); }).catch(() => { throw new Error("Your location wasn't shared. Pick a city instead."); });
 }
 
 function onTurn(e) {
@@ -153,19 +201,19 @@ $("go").onclick = async () => {
   const motion = typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => "denied") : Promise.resolve("granted");
   const camera = navigator.mediaDevices?.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).catch(() => null) : Promise.resolve(null);
   try {
-    const [where, text, moved, stream] = await Promise.all([locate(), orbits(document.querySelector("input[name=group]:checked").value), motion, camera]).catch(async e => { (await camera)?.getTracks().forEach(t => t.stop()); throw e; });
-    place = where; sats = parseTles(text).sats; sats.forEach(s => s.name = plain(s.name));
-    age = sats.map(s => Math.abs(Date.now() - s.epoch) / 86400000).sort((a, b) => a - b)[sats.length >> 1];
+    const m = document.querySelector("input[name=mode]:checked").value; sats = []; fleet.clear(); heard = 0; trouble = false; loading = "";
+    const [where, , moved, stream] = await Promise.all([locate(), m === "satellites" ? loadSatellites() : null, motion, camera]).catch(async e => { (await camera)?.getTracks().forEach(t => t.stop()); throw e; });
+    place = where; rises = {};
     decl = declination(place.lat, place.lon, 1970 + Date.now() / 31556952000);
     blocked = moved !== "granted"; sensor = null; northShift = null; nudge = 0; target = "";
     if (moved === "granted") for (const t of ["deviceorientationabsolute", "deviceorientation"]) addEventListener(t, onTurn);
     if (stream) { video.srcObject = stream; video.play().catch(() => { }); } video.hidden = !stream;
-    $("start").hidden = true; $("live").hidden = false; running = true; update(); choices(); loop();
+    $("start").hidden = true; $("live").hidden = false; running = true; setMode(m); loop();
   } catch (e) { $("problem").textContent = e.message; }
   $("go").disabled = false; $("go").textContent = "Start camera";
 };
 $("stop").onclick = () => {
-  running = false; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
+  running = false; clearTimeout(poll); video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
   for (const t of ["deviceorientationabsolute", "deviceorientation"]) removeEventListener(t, onTurn);
   setFixing(false); if (clean) setClean(false); card.close(); wave.close(); post.close(); $("live").hidden = true; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); $("start").hidden = false; title();
 };
@@ -173,11 +221,49 @@ $("stop").onclick = () => {
 function update() {
   const now = Date.now(), sp = sunPosition(now); sun = direction(sp, now, place.lat, place.lon).v; moon = direction(moonPosition(now), now, place.lat, place.lon).v; dark = elOf(sun) < -6;
   sky = [];
+  if (mode === "stars") return starry(now);
+  if (mode === "planes") return flying(now);
+  if (mode === "planets") { for (const s of PLANETS) { const d = direction(bodyPosition(s.id, now), now, place.lat, place.lon), gap = angleBetween(d.v, sun), up = elOf(d.v); if (up > 0) sky.push({ s, v: d.v, km: d.km, kind: s.id, gap, seen: s.eye && up > 4 && (s.id === "moon" ? gap > 30 : gap > 15 && elOf(sun) < (s.id === "venus" || s.id === "jupiter" ? -3 : -8)) }); } return; }
   for (const s of sats) { const p = s.position(now); if (!p) continue; const d = direction(p, now, place.lat, place.lon); if (d.v[2] > 0) sky.push({ s, v: d.v, km: d.km, seen: dark && isSunlit(p, sp) }); }
 }
+let chart = null; // today's star places, worked out once at the start
+function starry(now) {
+  if (!chart || Math.abs(now - chart.when) > 86400000) {
+    const put = p => skyVector(p[0], p[1], now), middle = list => { const m = list.flat().map(put).reduce((a, b) => a.map((x, i) => x + b[i])), n = Math.hypot(...m); return m.map(x => x / n); };
+    chart = { when: now, dots: DOTS.map(d => ({ p: put(d), mag: d[2], color: starColor(d[3]) })), figures: Object.entries(FIGURES).map(([id, f]) => ({ id: "con-" + id, name: f[0], con: id, means: f[1], best: NAMED.find(n => n[6] === id), p: f[2] ? put(f[2]) : middle(f[3]), lines: f[3].map(l => l.map(put)) })), named: NAMED.map(n => ({ id: "star-" + n[0], name: n[0], star: n, p: skyVector(n[1], n[2], now) })) };
+  }
+  const turn = skyTurn(now, place.lat, place.lon); chart.now = { dots: chart.dots.map(d => ({ v: turn(d.p), mag: d.mag, color: d.color })), figures: chart.figures.map(f => ({ id: f.id, lines: f.lines.map(l => l.map(turn)) })) };
+  for (const s of chart.named) { const v = turn(s.p); if (v[2] > 0) sky.push({ s, v, km: s.star[5] ? s.star[5] * LIGHT_YEAR : null, kind: "star", seen: dark && v[2] > 0.09 }); }
+  for (const s of chart.figures) { const v = turn(s.p); if (v[2] > 0.05) sky.push({ s, v, km: null, kind: "constellation", seen: dark && v[2] > 0.17 }); }
+}
+function drawStar(pen, x, y, size, color) { // a pixel sparkle
+  const u = Math.max(1, Math.round(size / 11)), b = (c, i, j, w, h) => { pen.fillStyle = c; pen.fillRect(Math.round(x) + i * u, Math.round(y) + j * u, w * u, h * u); };
+  b("rgba(12,16,36,.55)", -5.5, -1.5, 11, 3); b("rgba(12,16,36,.55)", -1.5, -5.5, 3, 11); b(color, -4.5, -0.5, 9, 1); b(color, -0.5, -4.5, 1, 9); b(color, -1.5, -1.5, 3, 3); b("#fff", -0.5, -0.5, 1, 1);
+}
+function drawStars(at) { // constellation lines first, then every star
+  const on = target || (current && current.s.con ? current.s.id : ""), line = v => { g.beginPath(); for (const l of v) for (let i = 1; i < l.length; i++) { if (l[i][2] < 0 && l[i - 1][2] < 0) continue; const a = at(l[i - 1]), b = at(l[i]); if (a && b) { g.moveTo(...a); g.lineTo(...b); } } g.stroke(); };
+  for (const f of chart.now.figures) { const hot = f.id === on; g.strokeStyle = hot ? "#7df0c0" : "rgba(170,187,255,.5)"; g.lineWidth = hot ? 3 : 1.5; line(f.lines); }
+  for (const d of chart.now.dots) { const c = d.v[2] > 0 && at(d.v); if (!c) continue; const s = Math.max(2, Math.round(5.2 - d.mag * 0.7)); g.fillStyle = d.color; g.fillRect(Math.round(c[0] - s / 2), Math.round(c[1] - s / 2), s, s); }
+}
+function drawFigure(pen, id, W, H) { // a constellation on its card, north at the top
+  const lines = FIGURES[id][3].map(l => l.map(p => vecOf(-p[0], p[1]))), m = lines.flat().reduce((a, b) => a.map((x, i) => x + b[i])), ax = lookAxes(azOf(m), elOf(m.map(x => x / Math.hypot(...m)))), flat = v => { const k = 1 + dot(v, ax.fwd); return [dot(v, ax.right) / k, -dot(v, ax.up) / k]; };
+  const all = lines.flat().map(flat), xs = all.map(p => p[0]), ys = all.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = Math.min(W * 0.78 / (x1 - x0 || 1e-6), H * 0.74 / (y1 - y0 || 1e-6), W * 6), put = p => [W / 2 + (p[0] - (x0 + x1) / 2) * k, H / 2 + (p[1] - (y0 + y1) / 2) * k];
+  pen.strokeStyle = "#7f90d8"; pen.lineWidth = W / 160; pen.beginPath(); for (const l of lines) l.forEach((v, i) => { const c = put(flat(v)); i ? pen.lineTo(...c) : pen.moveTo(...c); }); pen.stroke();
+  for (const d of DOTS) { const v = vecOf(-d[0], d[1]); if (dot(v, ax.fwd) < 0) continue; const c = put(flat(v)); if (c[0] < 0 || c[0] > W || c[1] < 0 || c[1] > H) continue; const s = W / 260 * Math.max(1.4, 5.2 - d[2] * 0.75); if (d[2] < 2.6) drawStar(pen, ...c, s * 4.4, starColor(d[3])); else { pen.fillStyle = starColor(d[3]); pen.fillRect(c[0] - s / 2, c[1] - s / 2, s, s); } }
+}
+function flying(now) {
+  for (const [id, o] of fleet) {
+    if (now - o.when > 60000 || now - heard < 5000 && now - o.when > 30000) { fleet.delete(id); continue; }
+    const q = whereIs(o, now), d = lookAt(place, q.lat, q.lon, q.km); if (d.v[2] < 0.035) continue; // two degrees: lower ones are behind houses and trees
+    const n = planeAt({ ...o.p, lat: q.lat, lon: q.lon, feet: q.km / FOOT }, 3); sky.push({ s: { id, name: o.name, p: o.p, km: q.km }, v: d.v, km: d.km, kind: planeKind(o.p), seen: d.km < planeRange(o.p), ahead: o.p.track === null ? null : lookAt(place, n.lat, n.lon, n.km).v });
+  }
+}
+let rises = {}; // when each planet next comes up or goes down
+function nextTime(id) { const now = Date.now(); if (rises[id] === undefined || rises[id] && rises[id] < now) rises[id] = crossing(id, now, place.lat, place.lon); return rises[id]; }
 function choices() {
   const f = $("find"); if (document.activeElement === f) return;
-  f.replaceChildren(new Option(`${sky.length} overhead`, ""), ...[...sky].sort((a, b) => b.seen - a.seen || b.v[2] - a.v[2]).map(x => new Option(`${x.s.name}, ${Math.round(elOf(x.v))}° up${x.seen ? ", may be visible" : ""}`, x.s.id)));
+  const k = LOOK[mode], hidden = mode !== "planets" ? [] : PLANETS.filter(p => !sky.some(x => x.s.id === p.id)).map(p => { const r = nextTime(p.id), o = new Option(`${p.name}, ${r ? `rises ${clock(r)}` : "not up today"}`, p.id); o.disabled = true; return o; });
+  f.replaceChildren(new Option(k.count(sky.length), ""), ...[...sky].sort(k.order).map(x => new Option(k.label(x), x.s.id)), ...hidden);
   if (target && !sky.some(x => x.s.id === target)) target = ""; f.value = target;
 }
 $("find").onchange = e => { target = e.target.value; e.target.blur(); };
@@ -195,6 +281,19 @@ const CRAFT = {
   satellite() { panel(-48, -10, 32, 20, PANEL); panel(16, -10, 32, 20, PANEL); box(-16, -2, 32, 4, DARK_METAL); box(-11, -15, 22, 30, FOIL); g.beginPath(); g.arc(0, 17, 9, 0, Math.PI); g.closePath(); g.fillStyle = "#fff"; g.fill(); g.stroke(); },
 };
 CRAFT.cube = () => { box(-17, -17, 34, 34, FOIL); panel(-12, -12, 24, 24, PANEL); g.lineWidth = 3; g.beginPath(); g.moveTo(-17, -17); g.lineTo(-36, -36); g.moveTo(17, -17); g.lineTo(36, -36); g.moveTo(-17, 17); g.lineTo(-36, 36); g.moveTo(17, 17); g.lineTo(36, 36); g.strokeStyle = METAL; g.stroke(); };
+CRAFT.jet = () => { const w = (...p) => { g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); g.fill(); g.stroke(); }; g.fillStyle = METAL; w([-6, -6], [-48, 20], [-48, 28], [-6, 14]); w([6, -6], [48, 20], [48, 28], [6, 14]); g.fillStyle = "#d2374a"; w([-4, 30], [-20, 42], [-20, 48], [0, 42], [20, 48], [20, 42], [4, 30]); box(-28, 0, 7, 14, DARK_METAL); box(21, 0, 7, 14, DARK_METAL); g.fillStyle = "#fff"; g.beginPath(); g.ellipse(0, 0, 8, 46, 0, 0, 7); g.fill(); g.stroke(); box(-5, -36, 10, 5, PANEL); };
+CRAFT.small = () => { box(-44, -16, 88, 15, "#fff"); box(-44, -16, 13, 15, "#d2374a"); box(31, -16, 13, 15, "#d2374a"); box(-17, 28, 34, 9, "#d2374a"); g.fillStyle = "#fff"; g.beginPath(); g.ellipse(0, 2, 8, 35, 0, 0, 7); g.fill(); g.stroke(); box(-6, -20, 12, 8, PANEL); box(-17, -37, 34, 4, DARK_METAL); };
+CRAFT.helicopter = () => { box(-3, 8, 6, 36, METAL); box(-10, 38, 20, 5, "#d2374a"); g.fillStyle = "#d2374a"; g.beginPath(); g.ellipse(0, -6, 14, 24, 0, 0, 7); g.fill(); g.stroke(); box(-8, -24, 16, 10, PANEL); g.save(); g.rotate(0.6); box(-46, -4, 92, 5, DARK_METAL); box(-3, -46, 5, 92, DARK_METAL); g.restore(); };
+CRAFT.star = () => { for (const [c, w, l] of [["#26304a", 17, 48], ["#ffe9a8", 11, 44]]) { g.fillStyle = c; g.fillRect(-l, -w / 2, l * 2, w); g.fillRect(-w / 2, -l, w, l * 2); g.fillRect(-w * 1.5, -w * 1.5, w * 3, w * 3); } g.fillStyle = "#fff"; g.fillRect(-7, -7, 14, 14); };
+function ball(color, r, marks = []) { g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = color; g.fill(); g.clip(); for (const [c, x, y, w, h] of marks) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, w, h, 0, 0, 7); g.fill(); } g.fillStyle = "rgba(12,16,36,.28)"; g.beginPath(); g.arc(0, 0, r, 0, 7); g.arc(-r * 0.25, -r * 0.2, r, 0, 7, true); g.fill("evenodd"); g.restore(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+CRAFT.moon = () => ball("#e6e6dc", 36, [["#b9bab6", -10, -12, 11, 9], ["#b9bab6", 13, 4, 9, 11], ["#c8c9c3", -14, 16, 7, 6]]);
+CRAFT.mercury = () => ball("#a79c90", 24, [["#867b71", -7, -6, 6, 5], ["#c4bab0", 8, 7, 5, 4]]);
+CRAFT.venus = () => ball("#f1d79a", 33, [["#e0b96a", 0, -12, 40, 4], ["#e0b96a", 5, 10, 40, 5]]);
+CRAFT.mars = () => ball("#cf5f3a", 28, [["#9c4128", 6, 3, 15, 6], ["#fff", 0, -27, 10, 5]]);
+CRAFT.jupiter = () => ball("#ecd2ad", 42, [["#b97f55", 0, -16, 50, 6], ["#b97f55", 0, 9, 50, 6], ["#d9b288", 0, 27, 50, 4], ["#cf4f36", 15, 15, 9, 6]]);
+CRAFT.saturn = () => { const ring = (a, b) => { for (const [w, c] of [[11, "#26304a"], [7, "#c9a466"]]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.ellipse(0, 0, 44, 13, -0.3, a, b); g.stroke(); } g.lineWidth = 1.9; g.strokeStyle = "#26304a"; }; ring(Math.PI, TAU); ball("#ead08f", 25, [["#cda75f", 0, -7, 30, 3], ["#cda75f", 0, 8, 30, 3]]); ring(0, Math.PI); };
+CRAFT.uranus = () => ball("#9fdfe4", 31, [["#bfeef0", -8, -10, 14, 8]]);
+CRAFT.neptune = () => ball("#4568d8", 31, [["#2f49a8", 6, 2, 11, 5], ["#dfe6ff", -8, 13, 9, 2]]);
 const sprites = {}, still = matchMedia("(prefers-reduced-motion: reduce)");
 function sprite(kind) { // each drawing shrunk to a small picture with hard edges, so it scales up as pixel art
   if (sprites[kind]) return sprites[kind];
@@ -203,7 +302,10 @@ function sprite(kind) { // each drawing shrunk to a small picture with hard edge
   const p = g.getImageData(0, 0, 56, 56); for (let i = 3; i < p.data.length; i += 4) p.data[i] = p.data[i] > 100 ? 255 : 0; g.putImageData(p, 0, 0); g = keep;
   return sprites[kind] = c;
 }
-function drawCraft(name, x, y, size, pen = g) { const bob = still.matches ? 0 : Math.round(Math.sin(Date.now() / 450)) * 2; pen.imageSmoothingEnabled = false; pen.drawImage(sprite(kindOf(name)), Math.round(x - size / 2), Math.round(y - size / 2 + bob), size, size); }
+function drawCraft(x, cx, cy, size, pen = g, turn = 0) { // planes point where they're flying, the rest float
+  if (x.s.star) return drawStar(pen, cx, cy, size, starColor(x.s.star[4])); if (x.s.con) return;
+  const kind = x.kind || kindOf(x.s.name), bob = still.matches || x.kind ? 0 : Math.round(Math.sin(Date.now() / 450)) * 2; pen.imageSmoothingEnabled = false; pen.save(); pen.translate(Math.round(cx), Math.round(cy + bob)); if (turn) pen.rotate(turn); pen.drawImage(sprite(kind), -size / 2, -size / 2, size, size); pen.restore();
+}
 const GAME = '"Jersey 15",ui-rounded,system-ui,sans-serif';
 function say(pen, text, x, y, size, color = "#fff", weight = 400) { // light letters with a dark edge and shadow
   pen.font = `${weight} ${size}px ${GAME}`; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.lineJoin = "round"; pen.lineWidth = 3.5; pen.strokeStyle = "rgba(12,16,36,.8)"; pen.strokeText(text, x + 1, y + 1);
@@ -211,13 +313,14 @@ function say(pen, text, x, y, size, color = "#fff", weight = 400) { // light let
 }
 for (const c of document.querySelectorAll(".pick canvas")) { c.width = c.height = 56; c.getContext("2d").drawImage(sprite(c.dataset.kind), 0, 0); }
 
-// Title screen: stars, the Earth's edge and a passing space station
+// Title screen: stars, the Earth's edge, and a plane, a satellite and Saturn passing by
 function title(now = 0) {
   if (running) return; const c = $("stars"), k = c.getContext("2d"), W = c.width = Math.ceil(c.clientWidth / 3), H = c.height = Math.ceil(c.clientHeight / 3); c.style.imageRendering = "pixelated";
   k.fillStyle = "#171d38"; k.fillRect(0, 0, W, H); let n = 11; const rnd = () => (n = n * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 110; i++) { const x = rnd() * W | 0, y = rnd() * H * 0.8 | 0, s = rnd(); k.fillStyle = s > 0.8 && (still.matches || Math.sin(now / 500 + i) > -0.6) ? "#fff" : s > 0.4 ? "#8d99c9" : "#46528a"; k.fillRect(x, y, s > 0.93 ? 2 : 1, s > 0.93 ? 2 : 1); }
   const R = W * 1.5, y0 = H * 0.36; for (const [d, color] of [[0, "#2b3a78"], [5, "#2f8f9d"], [10, "#27687f"]]) { k.fillStyle = color; k.beginPath(); k.arc(W / 2, y0 + R + d, R, 0, 7); k.fill(); }
-  const a = still.matches ? 0.5 : (now / 14000 + 0.42) % 1, x = -30 + a * (W + 60), y = H * 0.1 + ((a - 0.5) * 2) ** 2 * 16; k.imageSmoothingEnabled = false; k.drawImage(sprite("iss"), Math.round(x - 28), Math.round(y - 14));
+  k.imageSmoothingEnabled = false;
+  ["jet", "satellite", "saturn"].forEach((kind, i) => { const a = ((still.matches ? 0 : now / 21000) + 0.2 + i / 3) % 1, x = -30 + a * (W + 60), y = Math.max(34, H * 0.12) + ((a - 0.5) * 2) ** 2 * 12; k.save(); k.translate(Math.round(x), Math.round(y)); if (kind === "jet") k.rotate(Math.PI / 2); k.drawImage(sprite(kind), -28, -28); k.restore(); });
   if (!still.matches) requestAnimationFrame(title);
 }
 
@@ -244,16 +347,18 @@ function draw() {
   g.strokeStyle = "rgba(12,16,36,.6)"; g.lineWidth = 5; line(); g.strokeStyle = "#fff"; g.lineWidth = 2; g.setLineDash([10, 8]); line(); g.setLineDash([]);
   const db = dial.getBoundingClientRect(), under = c => Math.hypot(c[0] - db.left - db.width / 2, c[1] + 18 - db.top - db.height / 2) < 82; // keep sky letters out of the see-through compass
   for (let z = 0; z < 360; z += 45) { const c = at(vecOf(z, 0)); if (c && !under(c)) say(g, ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][z / 45], c[0], c[1] + 18, 26, z ? "#fff" : "#ff8d98"); }
-  for (const [v, t, color] of [[sun, "Sun", "#ffd98a"], [moon, "Moon", "#dfe6ff"]]) { const c = v[2] > -0.01 && at(v); if (!c) continue; for (const [w, s] of [[6, "rgba(12,16,36,.6)"], [3, color]]) { g.beginPath(); g.arc(...c, 16, 0, 7); g.strokeStyle = s; g.lineWidth = w; g.stroke(); } say(g, t, c[0], c[1] + 32, 22, color); }
+  for (const [v, t, color] of [[sun, "Sun", "#ffd98a"], [moon, "Moon", "#dfe6ff"]]) { const c = v[2] > -0.01 && !(mode === "planets" && t === "Moon") && at(v); if (!c) continue; for (const [w, s] of [[6, "rgba(12,16,36,.6)"], [3, color]]) { g.beginPath(); g.arc(...c, 16, 0, 7); g.strokeStyle = s; g.lineWidth = w; g.stroke(); } say(g, t, c[0], c[1] + 32, 22, color); }
 
+  if (mode === "stars" && chart?.now) drawStars(at);
   const cx = W / 2, cy = H / 2, boxes = [], near = [...sky].map(x => ({ ...x, off: angleBetween(x.v, ax.fwd) })).sort((a, b) => a.off - b.off);
-  hits = [];
+  hits = []; const names = [];
   for (const x of near) {
     const c = at(x.v); if (!c || c[0] < -30 || c[0] > W + 30 || c[1] < -30 || c[1] > H + 30) continue;
-    const pick = x.s.id === target; drawCraft(x.s.name, ...c, pick ? 112 : 56);
-    g.font = `400 22px ${GAME}`; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (pick ? 64 : x === near[0] && x.off < 10 && !target ? 48 : 34), b = [c[0] - w, y - 12, c[0] + w, y + 12];
-    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); hits.push({ x, c, b }); say(g, x.s.name, c[0], y, 22, x.seen ? "#7df0c0" : "#fff"); } else hits.push({ x, c });
+    const pick = x.s.id === target, big = x.s.con ? 0 : x.s.star ? pick ? 66 : Math.round(Math.max(13, 34 - x.s.star[3] * 7)) : pick ? 112 : mode === "planes" ? Math.round(Math.max(32, 72 - x.km * 0.7)) : 56, nose = x.ahead && at(x.ahead); drawCraft(x, ...c, big, g, nose ? Math.round((Math.atan2(nose[1] - c[1], nose[0] - c[0]) + Math.PI / 2) / (TAU / 24)) * TAU / 24 : 0);
+    g.font = `400 22px ${GAME}`; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (x.s.con ? 0 : pick ? 64 : Math.max(big / 2 + 6, x === near[0] && x.off < 10 && !target ? 48 : 0)), b = [c[0] - w, y - 12, c[0] + w, y + 12];
+    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); hits.push({ x, c, b }); names.push([x.s.name, c[0], y, x.s.star && !pick ? 19 : 22, x.s.con ? "#b9c8ff" : x.seen && mode !== "stars" ? "#7df0c0" : "#fff"]); } else hits.push({ x, c });
   }
+  for (const n of names) say(g, ...n); // names go on top of every drawing
   const goal = near.find(x => x.s.id === target), locked = !fixing && (goal ? goal.off <= 6 && goal : near[0]?.off < 10 && near[0]), spot = locked && at(locked.v);
   // Corner brackets rest in the middle and snap onto the satellite you're pointing at
   const wish = spot ? [spot[0], spot[1], locked === goal ? 50 : 32] : [cx, cy, 40], ease = still.matches ? 1 : 0.3; lock = lock.map((v, i) => v + (wish[i] - v) * ease);
@@ -287,29 +392,50 @@ document.addEventListener("fullscreenchange", () => { if (!document.fullscreenEl
 document.addEventListener("keydown", e => { if (e.key === "Escape" && clean && !card.open && !wave.open && !post.open) setClean(false); });
 $("fix").onclick = () => { if (!fixing) { before = nudge; $("settings").hidden = true; $("gear").setAttribute("aria-expanded", false); } const done = fixing; setFixing(!fixing); if (done && northShift !== null) setClean(true, "Direction locked! Tap the sky to bring back the controls"); };
 $("cancel").onclick = () => { nudge = before; setFixing(false); $("fix").focus(); };
+function state(o) {
+  if (mode === "planes") { const p = o.s.p, model = modelName(p); return `${model ? model + ". " : ""}${Math.round(o.s.km / FOOT / 100) * 100 >= 1000 ? (Math.round(o.s.km / FOOT / 100) * 100).toLocaleString() : Math.round(o.s.km / FOOT / 10) * 10} feet up${p.knots ? `, ${Math.round(p.knots * 1.15078)} mph` : ""}${p.track !== null ? `, flying ${compass(p.track)}` : ""}.`; }
+  if (mode === "stars") { const s = o.s.star, view = !dark ? "The sky is too bright to see it now." : o.seen ? "You may be able to see it!" : "It's very low, so it's hard to see."; return s ? `${starTint(s[4])} star in ${FIGURES[s[6]][0]}. ${view}` : `Constellation${o.s.means ? `: the ${o.s.means}` : ""}. ${view}`; }
+  if (mode === "planets") return o.gap < 15 ? "It's too close to the sun. Don't look for it." : o.seen ? "You may be able to see it!" : !o.s.eye ? "You need a telescope to see this one." : elOf(o.v) <= 4 ? "It's very low, so it's hard to see." : o.s.id === "moon" ? "Only a thin sliver is lit, so it's hard to see." : "The sky is too bright to see it now.";
+  return o.seen ? "You may be able to see it!" : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it.";
+}
+function showDetails(x) {
+  const p = x.s.p, rows = []; let s;
+  if (mode === "planes") rows.push(["Type", modelName(p)], ["Airline", calm(p.owner.replace(/,? (INC|LLC|CORP|CO)\.?$/, ""))], ["Height", `${(Math.round(x.s.km / FOOT / 100) * 100).toLocaleString()} ft${p.climb > 300 ? ", climbing" : p.climb < -300 ? ", coming down" : ""}`], ["Speed", p.knots ? `${Math.round(p.knots * 1.15078)} mph` : ""], ["Flying", p.track !== null ? compass(p.track) : ""], ["Registration", p.reg], ["Built", p.year]);
+  if (mode === "planets") { s = x.km / 299792.458; const r = nextTime(x.s.id), w = x.s.wide / 12742; rows.push(["Light takes", s < 90 ? `${s.toFixed(1)} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : `${(s / 3600).toFixed(1)} hours`], ["Width", `${w >= 2 ? w.toFixed(1).replace(".0", "") + " Earths" : Math.round(w * 100) + "% of Earth"}`], ["Sets at", r ? clock(r) : ""]); }
+  if (x.s.star) { const [, , , mag, color, ly, con] = x.s.star, t = starHeat(color); rows.push(["Constellation", FIGURES[con][0]], ["Brightness", mag < 0.6 ? "One of the brightest" : mag < 1.6 ? "Very bright" : mag < 2.6 ? "Bright" : "Fainter, needs a dark sky"], ["Color", starTint(color)], ["Surface", `about ${(Math.round((t - 273) / 500) * 500).toLocaleString()} °C`], ["Light left it", ly ? ly < 100 ? `in ${new Date().getFullYear() - Math.round(ly)}` : `about ${Number(ly.toPrecision(2)).toLocaleString()} years ago` : ""]); }
+  if (x.s.con) rows.push(["Meaning", x.s.means], ["Brightest named star", x.s.best?.[0]]);
+  const list = rows.filter(r => r[1]), key = list.join("|"), d = $("details"); d.hidden = !list.length; if (d.dataset.key === key) return; d.dataset.key = key;
+  d.replaceChildren(...list.flatMap(([k, v]) => { const a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = k; b.textContent = v; return [a, b]; }));
+}
+function nothing() { // what to say when there is nothing to point at
+  if (mode === "satellites" && !sats.length) return [loading === "Loading satellites…" ? "One moment" : "No satellite list", loading];
+  if (mode === "planes" && !sky.length) return !RELAY ? ["Planes aren't on yet", "Live planes are coming later. Try stars, planets or satellites."] : trouble ? ["No plane list", "The planes didn't load. Trying again."] : !heard ? ["One moment", "Loading planes…"] : ["No planes near you", "Planes only show where volunteers have receivers. More may come by soon."];
+  if (!sky.length) return ["Nothing is up", `Check the list at the top to see when ${mode === "planets" ? "a planet rises" : "more come by"}.`];
+  return ["Nothing here", `Look around the sky, or pick ${LOOK[mode].one} from the list at the top.`];
+}
 function tell(near, goal) {
   if (Date.now() - told < 250) return; told = Date.now();
-  const facts = x => `${Math.round(elOf(x.v))}° up in the ${compass(azOf(x.v))}, ${Math.round(x.km).toLocaleString()} km away. ${x.seen ? "You may be able to see it." : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it."}`;
-  const close = near.filter(x => x.off < 10); current = goal || close[0] || null; $("left").style.visibility = current ? "visible" : "hidden"; if (card.open) { const x = sky.find(o => o.s.id === card.dataset.id); $("facts").textContent = x ? facts(x) : "It has gone below the horizon."; }
-  const x = goal || close[0], state = o => o.seen ? "You may be able to see it!" : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it.";
+  const facts = x => `${Math.round(elOf(x.v))}° up in the ${compass(azOf(x.v))}${x.km ? `, ${away(x.km)} away` : ""}. ${mode === "planes" ? x.seen ? "Close enough to spot if the sky is clear." : "Probably too far to spot." : state(x)}`;
+  const close = near.filter(x => x.off < 10); current = goal || close[0] || null; $("left").style.visibility = current ? "visible" : "hidden"; if (card.open) { const x = sky.find(o => o.s.id === card.dataset.id); $("facts").textContent = x ? facts(x) : LOOK[mode].gone; if (x) showDetails(x); }
+  const x = goal || close[0];
   let name, text, stats = !fixing && x;
   if (goal && goal.off > 6) { name = goal.s.name; text = `Follow the arrow! ${Math.round(goal.off)}° to go.`; }
   else if (x) { const others = close.filter(o => o !== x).slice(0, 2).map(o => o.s.name); name = x.s.name; text = state(x) + (others.length ? ` Also close: ${others.join(", ")}.` : ""); }
   else if (elOf(view.ax.fwd) < -35) { name = "That's the ground!"; text = "Lift the phone up, as if you're taking a photo of the sky."; }
-  else { name = "Nothing here"; text = "Look around the sky, or pick a satellite from the list at the top."; }
+  else [name, text] = nothing();
   if (fixing) { const up = elOf(moon) > 3; name = up ? "Line up the moon" : "Line up a direction you know";
     text = up ? `Point at the real moon, ${compass(azOf(moon))} and ${Math.round(elOf(moon))}° up. Drag until the Moon label sits on it, then tap Done.` : "The moon isn't up. Face a direction you're sure of, such as north. Drag until its letter is at the top of the compass, then tap Done."; }
-  $("name").textContent = name; $("stats").hidden = !stats; if (stats) { $("sUp").textContent = Math.round(elOf(x.v)) + "°"; $("sWay").textContent = compass(azOf(x.v)); $("sFar").textContent = Math.round(x.km).toLocaleString() + " km"; }
+  $("name").textContent = name; $("stats").hidden = !stats; if (stats) { $("sUp").textContent = Math.round(elOf(x.v)) + "°"; $("sWay").textContent = compass(azOf(x.v)); $("sFar").parentNode.hidden = !x.km; if (x.km) $("sFar").textContent = away(x.km); }
   speak(name + (goal && goal.off > 6) + fixing, text);
   const flat = sensor && northShift === null;
-  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "";
+  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : mode === "planes" && trouble && sky.length ? "Plane updates have stopped, so positions may be off. Trying again." : mode === "satellites" && age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "";
   if (fixing) $("left").style.visibility = "hidden";
   const locked = !!sensor && !fixing; $("fix").hidden = !sensor; dial.classList.toggle("locked", locked); dial.setAttribute("aria-disabled", locked);
   const h = Math.round(headingOf(view.ax)) % 360; dial.setAttribute("aria-valuenow", h); dial.setAttribute("aria-valuetext", `${h} degrees, ${compass(h)}`);
   $("compass").textContent = `Compass corrected by ${Math.abs(decl).toFixed(0)}° ${decl < 0 ? "west" : "east"} for your place. Your adjustment: ${Math.round((nudge + 540) % 360 - 180)}°.`;
 }
 let last = 0, listed = 0;
-function loop(t = 0) { if (!running) return; if (t - last > 200) { last = t; update(); } if (t - listed > 5000) { listed = t; choices(); } draw(); requestAnimationFrame(loop); }
+function loop(t = 0) { if (!running) return; if (mode === "planes" || t - last > 200) { last = t; update(); } if (t - listed > 5000) { listed = t; choices(); } draw(); requestAnimationFrame(loop); }
 
 function move(dx, dy) { // pixels. With a motion sensor, the view only moves by hand while fixing the direction.
   if (sensor && !fixing) return;
@@ -377,9 +503,11 @@ function openPicture(x) {
   target = x.s.id; $("find").value = target; card.dataset.id = target; $("cardName").textContent = x.s.name; $("facts").textContent = ""; told = 0;
   $("art").querySelector("img")?.remove(); card.showModal();
   const d = $("drawing"), r = Math.min(3, devicePixelRatio || 1); d.width = d.clientWidth * r; d.height = d.clientHeight * r;
-  const size = Math.floor(d.height * 0.85); drawCraft(x.s.name, d.width / 2, d.height / 2, size, d.getContext("2d"));
-  const p = pictureOf(x.s.name), what = $("what");
-  if (!p) { what.textContent = "A general drawing, not a photo of this exact object."; return; }
+  const size = Math.floor(d.height * 0.85); x.s.con ? drawFigure(d.getContext("2d"), x.s.con, d.width, d.height) : drawCraft(x, d.width / 2, d.height / 2, size, d.getContext("2d")); showDetails(x);
+  const same = mode === "planes" && planePicture(x.s.p), p = mode === "planets" ? wikimedia(...x.s.pic) : mode === "satellites" ? pictureOf(x.s.name) : same ? wikimedia(same[2], `Photo of the same type, ${same[1]}`, same[3]) : null, what = $("what"), from = $("source");
+  from.textContent = mode === "planets" ? x.s.fact : STAR_FACTS[x.s.name] && x.s.star ? STAR_FACTS[x.s.name] : ""; if (mode === "planes") { const a = document.createElement("a"); a.href = "https://adsb.fi/"; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "adsb.fi"; from.append("Live position from ", a, ". It can be a few seconds behind."); }
+  if (mode === "stars") { what.textContent = x.s.con ? "Its stars, joined by lines so the shape is easier to find. The lines aren't really there." : "A drawing. Stars are so far away that almost all of them look like a dot, even through a telescope."; return; }
+  if (!p) { what.textContent = `A general drawing, not a photo of this exact ${mode === "planes" ? "aircraft" : "object"}.`; return; }
   what.textContent = "Loading the picture…"; const im = new Image(), id = target; im.alt = p.what; im.referrerPolicy = "no-referrer";
   im.onload = () => { if (card.dataset.id !== id || !card.open) return; $("art").querySelector("img")?.remove(); $("art").append(im); const a = document.createElement("a"); a.href = p.page; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Wikimedia Commons"; what.replaceChildren(`${p.what}. ${p.credit}, `, a); };
   im.onerror = () => { if (card.dataset.id === id) what.textContent = "The picture didn't load, so this is a general drawing."; };
@@ -402,6 +530,8 @@ $("undo").onclick = () => { nudge = 0; };
 $("fov").oninput = () => { $("fovText").textContent = $("fov").value + "°"; }; $("fov").oninput();
 $("city").append(...CITIES.map((c, i) => new Option(c[0], i)), new Option("Type it in", "typed"));
 $("city").onchange = () => { $("typed").hidden = $("city").value !== "typed"; };
+for (const b of document.querySelectorAll("#modes button")) b.onclick = () => setMode(b.dataset.mode);
+for (const r of document.querySelectorAll("input[name=mode]")) r.onchange = () => setMode(r.value);
 title(); addEventListener("resize", () => { if (still.matches) title(); });
 if (!isSecureContext) { $("problem").textContent = "The camera and compass only work on a secure (https) address."; }
 </script></body></html>
