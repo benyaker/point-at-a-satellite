@@ -19,7 +19,8 @@ video,canvas{position:absolute;inset:0;width:100%;height:100%}video{object-fit:c
 #dial{position:static;width:112px;height:112px;border-radius:50%;cursor:grab}
 dialog{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #4a5f76;border-radius:10px;background:#121c28;color:inherit;padding:14px}dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{font-size:20px;line-height:1.25;margin:0 0 10px}dialog p{margin:8px 0;overflow-wrap:anywhere}dialog a{color:#8cc4f7}#art{position:relative;aspect-ratio:4/3;background:#050914;border-radius:6px;overflow:hidden}#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050914}#art canvas{touch-action:auto}
-#left{display:grid;gap:8px;justify-items:start}#scope{position:static;width:100%;height:150px;border-radius:6px;display:block;touch-action:auto}.tag{display:inline-block;background:#ffd166;color:#1a1400;font-weight:650;border-radius:4px;padding:2px 8px;font-size:14px}
+#right{display:grid;gap:8px;justify-items:end;margin-left:auto}#dial.locked{cursor:default}
+#left{display:grid;gap:8px;justify-items:start}#scope{position:static;width:100%;height:150px;border-radius:6px;display:block;touch-action:auto}#fix.main{width:auto}.tag{display:inline-block;background:#ffd166;color:#1a1400;font-weight:650;border-radius:4px;padding:2px 8px;font-size:14px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{color:#b4c2cf}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 #name{font-size:19px;font-weight:650;margin:0}#bottom p{margin:2px 0}
 #settings{position:absolute;inset:64px 10px auto;background:#121c28;border:1px solid #4a5f76;border-radius:8px;padding:12px;max-width:420px}#settings label{margin:6px 0}
@@ -35,14 +36,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}dt{col
 <p class="small">Your location and camera picture stay on this phone. Satellite lists come from CelesTrak and pictures from Wikimedia. Never point your phone or eyes at the sun, and stop walking while you use this.</p>
 </div>
 <div id="live" hidden>
-<video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Drag or use the arrow keys to move the names."></canvas>
+<video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Tap a satellite to see its picture."></canvas>
 <div class="bar" id="top"><select id="find" aria-label="Find a satellite"></select><button id="gear">Settings</button><button id="stop">Stop</button></div>
 <div id="settings" hidden>
 <p id="compass" class="small" style="margin:0 0 6px"></p>
-<p class="small" style="margin:0 0 6px"><b>Names in the wrong spot?</b> Turn the round compass until the moon label sits on the moon. If you know which way north is, face it and turn the compass until N is at the top.</p>
+<p class="small" style="margin:0 0 6px"><b>Names in the wrong spot?</b> Close Settings and tap Fix direction.</p>
 <label>Camera width: <span id="fovText"></span><input id="fov" type="range" min="40" max="100" value="66"></label>
 <button id="undo">Undo my adjustment</button></div>
-<div class="bar" id="bottom" aria-live="off"><div id="tools"><div id="left" style="visibility:hidden"><button id="signal">See signal</button><button id="see">See picture</button></div><canvas id="dial" tabindex="0" role="slider" aria-label="Compass. Drag around or use the arrow keys to turn it." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div><p id="name"></p><p id="more"></p><p id="tip" class="small"></p></div>
+<div class="bar" id="bottom" aria-live="off"><div id="tools"><div id="left" style="visibility:hidden"><button id="signal">See signal</button><button id="see">See picture</button></div><div id="right"><button id="cancel" hidden>Cancel</button><button id="fix" hidden>Fix direction</button><canvas id="dial" tabindex="0" role="slider" aria-label="Compass" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></canvas></div></div><p id="name"></p><p id="more"></p><p id="tip" class="small"></p></div>
 </div>
 <dialog id="card" aria-labelledby="cardName"><h2 id="cardName"></h2><div id="art"><canvas id="drawing"></canvas></div><p id="what" class="small"></p><p id="facts"></p><button class="main" id="close">Close</button></dialog>
 <dialog id="wave" aria-labelledby="waveName"><h2 id="waveName"></h2><p id="none">No working transmitter is on the public list for this one. Many satellites are switched off, and used rocket stages are silent.</p>
@@ -121,7 +122,7 @@ $("go").onclick = async () => {
 $("stop").onclick = () => {
   running = false; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
   for (const t of ["deviceorientationabsolute", "deviceorientation"]) removeEventListener(t, onTurn);
-  card.close(); wave.close(); $("live").hidden = true; $("settings").hidden = true; $("start").hidden = false;
+  setFixing(false); card.close(); wave.close(); $("live").hidden = true; $("settings").hidden = true; $("start").hidden = false;
 };
 
 function update() {
@@ -193,7 +194,12 @@ function draw() {
   tell(near, goal);
 }
 let told = 0;
-let hits = [], current = null;
+let hits = [], current = null, fixing = false, before = 0;
+function setFixing(on) {
+  fixing = on; $("fix").textContent = on ? "Done" : "Fix direction"; $("fix").classList.toggle("main", on); $("cancel").hidden = !on; told = 0;
+}
+$("fix").onclick = () => { if (!fixing) { before = nudge; $("settings").hidden = true; } setFixing(!fixing); };
+$("cancel").onclick = () => { nudge = before; setFixing(false); $("fix").focus(); };
 function tell(near, goal) {
   if (Date.now() - told < 250) return; told = Date.now();
   const facts = x => `${Math.round(elOf(x.v))}° up in the ${compass(azOf(x.v))}, ${Math.round(x.km).toLocaleString()} km away. ${x.seen ? "You may be able to see it." : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it."}`;
@@ -203,19 +209,26 @@ function tell(near, goal) {
   else if (elOf(view.ax.fwd) < -35) { $("name").textContent = "The camera is pointing at the ground"; $("more").textContent = "Lift the phone up, as if you're taking a photo of the sky."; }
   else { $("name").textContent = "Nothing from this list here"; $("more").textContent = `Move the ring around the sky, or choose one above.`; }
   const flat = sensor && northShift === null;
-  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "Names in the wrong spot? Drag the round compass to turn it.";
+  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "Names in the wrong spot? Tap Fix direction.";
+  const locked = !!sensor && !fixing; $("fix").hidden = !sensor; dial.classList.toggle("locked", locked); dial.setAttribute("aria-disabled", locked);
+  if (fixing) {
+    const up = elOf(moon) > 3; $("left").style.visibility = "hidden"; $("name").textContent = up ? "Line up the moon" : "Line up a direction you know";
+    $("more").textContent = up ? `Point at the real moon, ${compass(azOf(moon))} and ${Math.round(elOf(moon))}° up. Drag until the Moon label sits on it, then tap Done.` : "The moon isn't up. Face a direction you're sure of, such as north. Drag until its letter is at the top of the compass, then tap Done.";
+    $("tip").textContent = "Drag the sky or the round compass.";
+  }
   const h = Math.round(headingOf(view.ax)) % 360; dial.setAttribute("aria-valuenow", h); dial.setAttribute("aria-valuetext", `${h} degrees, ${compass(h)}`);
   $("compass").textContent = `Compass corrected by ${Math.abs(decl).toFixed(0)}° ${decl < 0 ? "west" : "east"} for your place. Your adjustment: ${Math.round((nudge + 540) % 360 - 180)}°.`;
 }
 let last = 0, listed = 0;
 function loop(t = 0) { if (!running) return; if (t - last > 200) { last = t; update(); } if (t - listed > 5000) { listed = t; choices(); } draw(); requestAnimationFrame(loop); }
 
-function move(dx, dy) { // pixels
+function move(dx, dy) { // pixels. With a motion sensor, the view only moves by hand while fixing the direction.
+  if (sensor && !fixing) return;
   const k = 1 / view.f / RAD, el = Math.max(0.3, Math.cos(elOf(view.ax.fwd) * RAD));
   if (sensor) nudge = mod(nudge - dx * k / el, 360);
   else { manual.az = mod(manual.az - dx * k / el, 360); manual.el = Math.max(-10, Math.min(90, manual.el + dy * k)); }
 }
-function turnView(deg) { if (sensor) nudge = mod(nudge + deg, 360); else manual.az = mod(manual.az + deg, 360); }
+function turnView(deg) { if (sensor && !fixing) return; if (sensor) nudge = mod(nudge + deg, 360); else manual.az = mod(manual.az + deg, 360); }
 let grip = null;
 const gripAngle = e => { const b = dial.getBoundingClientRect(), x = e.clientX - b.left - b.width / 2, y = e.clientY - b.top - b.height / 2; return Math.hypot(x, y) < 10 ? null : Math.atan2(y, x) / RAD; };
 dial.onpointerdown = e => { grip = gripAngle(e); dial.setPointerCapture(e.pointerId); };
@@ -264,7 +277,7 @@ function tap(px, py) { // nearest dot, drawing or name within a fingertip
 let drag = null;
 canvas.onpointerdown = e => { drag = [e.clientX, e.clientY, false]; canvas.setPointerCapture(e.pointerId); };
 canvas.onpointermove = e => { if (!drag || !drag[2] && Math.hypot(e.clientX - drag[0], e.clientY - drag[1]) < 9) return; move(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY, true]; };
-canvas.onpointerup = e => { if (drag && !drag[2]) tap(e.clientX, e.clientY); drag = null; }; canvas.onpointercancel = () => { drag = null; };
+canvas.onpointerup = e => { if (drag && !drag[2] && !fixing) tap(e.clientX, e.clientY); drag = null; }; canvas.onpointercancel = () => { drag = null; };
 canvas.onkeydown = e => { const m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (m) { e.preventDefault(); move(...m); } };
 $("gear").onclick = () => { $("settings").hidden = !$("settings").hidden; };
 $("undo").onclick = () => { nudge = 0; };
