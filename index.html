@@ -244,13 +244,13 @@ function draw() {
   hits = [];
   for (const x of near) {
     const c = at(x.v); if (!c || c[0] < -30 || c[0] > W + 30 || c[1] < -30 || c[1] > H + 30) continue;
-    const pick = x.s.id === target; if (pick) drawCraft(x.s.name, ...c, 112); else { g.beginPath(); g.moveTo(c[0], c[1] - 9); g.lineTo(c[0] + 9, c[1]); g.lineTo(c[0], c[1] + 9); g.lineTo(c[0] - 9, c[1]); g.closePath(); g.lineWidth = 5; g.strokeStyle = "#0c1024"; g.stroke(); g.fillStyle = x.seen ? "#7df0c0" : "#fff"; g.fill(); }
-    g.font = `400 22px ${GAME}`; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (pick ? 64 : x === near[0] && x.off < 10 && !target ? 38 : 25), b = [c[0] - w, y - 12, c[0] + w, y + 12];
+    const pick = x.s.id === target; drawCraft(x.s.name, ...c, pick ? 112 : 56);
+    g.font = `400 22px ${GAME}`; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - (pick ? 64 : x === near[0] && x.off < 10 && !target ? 48 : 34), b = [c[0] - w, y - 12, c[0] + w, y + 12];
     if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); hits.push({ x, c, b }); say(g, x.s.name, c[0], y, 22, x.seen ? "#7df0c0" : "#fff"); } else hits.push({ x, c });
   }
   const goal = near.find(x => x.s.id === target), locked = !fixing && (goal ? goal.off <= 6 && goal : near[0]?.off < 10 && near[0]), spot = locked && at(locked.v);
   // Corner brackets rest in the middle and snap onto the satellite you're pointing at
-  const wish = spot ? [spot[0], spot[1], locked === goal ? 50 : 22] : [cx, cy, 40], ease = still.matches ? 1 : 0.3; lock = lock.map((v, i) => v + (wish[i] - v) * ease);
+  const wish = spot ? [spot[0], spot[1], locked === goal ? 50 : 32] : [cx, cy, 40], ease = still.matches ? 1 : 0.3; lock = lock.map((v, i) => v + (wish[i] - v) * ease);
   const corners = () => { g.beginPath(); for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = lock[0] + i * lock[2], y = lock[1] + j * lock[2]; g.moveTo(x, y - j * 12); g.lineTo(x, y); g.lineTo(x - i * 12, y); } g.stroke(); };
   g.lineJoin = "miter"; g.strokeStyle = "rgba(12,16,36,.75)"; g.lineWidth = 8; corners(); g.strokeStyle = spot ? "#ff5d6e" : "#fff"; g.lineWidth = 4; corners();
   if (goal && goal.off > 6 && !fixing) { // arrow showing which way to move

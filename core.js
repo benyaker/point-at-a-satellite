@@ -146,14 +146,14 @@ function headingOf(ax) {
 }
 function kindOf(name) { // which drawing suits this object
   if (/\(debris\)|\bDEB\b/.test(name)) return "debris";
-  if (/rocket stage|R\/B/.test(name)) return "rocket";
+  if (/rocket stage|R\/B|^ATLAS CENTAUR/.test(name)) return "rocket";
   if (/^(ISS|POISK)\b/.test(name)) return "iss";
   if (/^(CSS|TIANHE|TIANGONG)\b/.test(name)) return "tiangong";
   return /^HST\b/.test(name) ? "hubble" : "satellite";
 }
 // Pictures on Wikimedia Commons, each checked by eye: names it fits, file, what it is, credit
 const PICTURES = [
-  [/^(ISS \(ZARYA\)|POISK)/, "The station pictured from the SpaceX Crew Dragon 5.jpg", "Photo of the whole space station", "NASA, public domain"],
+  [/^ISS \(ZARYA\)/, "The station pictured from the SpaceX Crew Dragon 5.jpg", "Photo of the whole space station", "NASA, public domain"],
   [/^ISS \(NAUKA\)/, "Nauka Module as seen from Cupola during VKD-51 spacewalk.jpg", "Photo of this part of the space station", "NASA, public domain"],
   [/^HST$/, "Hubble 2009 close-up 2.jpg", "Photo of the Hubble Space Telescope", "NASA, public domain"],
   [/^PROGRESS/, "Progress spacecraft.jpg", "Photo of another Progress cargo ship", "NASA, public domain"],
@@ -177,10 +177,45 @@ const PICTURES = [
   [/^BIOMASS$/, "ESA Biomass Satellite seeing wood through trees.png", "Artist's picture", "ESA/ATG Medialab, CC BY-SA 3.0 IGO"],
   [/^CYGFM/, "CYGNSS concept art.jpeg", "Artist's picture of this set of satellites", "NASA, public domain"],
   [/^SWISSCUBE$/, "SwissCube EPFL.jpg", "Photo", "EPFL Space Center"],
+  [/^POISK/, "STS-129 ISS-21 Poisk.jpg", "Photo of this part of the space station", "NASA, public domain"],
+  [/^SZ-/, "Shenzhou spacecraft ground test.png", "Photo of another Shenzhou spacecraft, before launch", "China News Service, CC BY 4.0"],
+  [/^ALOS \(DAICHI\)/, "JAXA advanced land observing satelite.jpg", "Photo", "Polimerek, CC BY-SA 3.0"],
+  [/^ACS3$/, "ACS3 solar sail fully unfurled.png", "Artist's picture with its sail open", "NASA, public domain"],
+  [/^ORBVIEW 2/, "OrbView-2 Satellite.jpg", "Artist's picture", "NASA, public domain"],
+  [/^KORONAS-FOTON/, "Coronas-photon.png", "Computer image", "Alexey Kochemasov, CC0"],
+  [/^OAO 2$/, "Orbiting Astronomical Observatory 2.jpg", "Photo before launch", "NASA, public domain"],
+  [/^HELIOS 1B/, "Helios-1 sat.gif", "Artist's picture of this type of satellite", "public domain"],
+  [/^RESURS-DK/, "Resurs-DK.gif", "Diagram", "HyPeRzOnD, CC BY-SA 2.5"],
+  [/^METEOR-M/, "Meteor-M 2.jpeg", "Computer image of this type of satellite", "El Salvador, CC0"],
+  [/^FUNCUBE-1/, "FUNcube-1.jpg", "Photo before launch", "Wouter Weggelaar, CC BY 3.0"],
+  [/^SPACEMOBILE-/, "BlueWalker 3 imaged from the ground (ann23034b).jpg", "Photo from the ground of BlueWalker 3, an earlier test satellite from the same company", "M. Tzukran, CC BY 4.0"],
+];
+// Used rocket stages: a picture of the whole rocket
+const ROCKETS = [
+  [/^SL-16/, "Zenit-2 rocket ready for launch.jpg", "Photo of a Zenit-2 rocket", "public domain"],
+  [/^SL-14/, "Циклон-3 і 8К99.JPG", "Photo of a model Tsyklon-3 rocket, shown beside another rocket", "Pavlo1, CC BY-SA 4.0"],
+  [/^SL-8/, "Cosmos3M.jpg", "Photo of a Kosmos-3M rocket on display", "Trash777, CC BY-SA 4.0"],
+  [/^SL-3/, "Vostok-2M (8A292M) in Korolyov, Moscow Oblast.jpg", "Photo of a full-size model Vostok-2M rocket", "Dmitry Ivanov, CC BY-SA 4.0"],
+  [/^SL-4/, "Soyuz TM-31 launch.jpg", "Photo of a Soyuz rocket", "NASA, public domain"],
+  [/^SL-12/, "Mars 96 Proton.jpg", "Photo of a Proton rocket", "public domain"],
+  [/^CZ-4B/, "HXMT launch 02 (cropped).jpg", "Photo of a Long March 4B rocket", "Institute of High Energy Physics, CAS, CC BY 4.0"],
+  [/^CZ-4C/, "CZ-4C rendering.jpg", "Computer image of a Long March 4C rocket", "Shujianyang, CC BY-SA 4.0"],
+  [/^CZ-2C/, "CZ-2C rendering (cropped).jpg", "Computer image of Long March 2C rockets", "Shujianyang, CC BY-SA 4.0"],
+  [/^CZ-2D/, "CZ-2D rendering (cropped).jpg", "Computer image of a Long March 2D rocket", "Shujianyang, CC BY-SA 4.0"],
+  [/^CZ-8/, "Tianjin Launch Vehicle Base Long March 8 03.png", "Photo of a Long March 8 rocket being built", "China News Service, CC BY 3.0"],
+  [/^H-2A/, "H IIA No. F23 with GPM on its way to the launchpad.jpg", "Photo of an H-IIA rocket", "NASA/Bill Ingalls, public domain"],
+  [/ARIANE 4/, "Ariane42P rocket.png", "Photo of an Ariane 4 rocket", "NASA, public domain"],
+  [/^ARIANE 5/, "Ariane 5 with James Webb Space Telescope Prelaunch (51773093465).jpg", "Photo of an Ariane 5 rocket", "NASA/Chris Gunn, public domain"],
+  [/^TITAN 4B/, "Titan4B on Launch Complex 40.jpg", "Photo of a Titan IVB rocket", "NASA, public domain"],
+  [/^ATLAS CENTAUR/, "Surveyor 1 launch.jpg", "Photo of an Atlas-Centaur rocket", "NASA, public domain"],
+  [/^THOR AGENA/, "Thor Agena B with Discoverer 37 on launch pad (Jan. 13 1962).jpg", "Photo of a Thor-Agena rocket, a slightly earlier version", "public domain"],
+  [/^DELTA 2/, "Kepler mission Delta II liftoff.jpg", "Photo of a Delta II rocket", "NASA, public domain"],
+  [/^GSLV/, "GSLV ROCKET.JPG", "Photo of a model GSLV rocket", "Kalyan Shah, CC BY-SA 3.0"],
 ];
 function pictureOf(name) {
-  const p = /\((debris|used rocket stage)\)/.test(name) ? null : PICTURES.find(x => x[0].test(name));
-  return p ? { src: "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(p[1]) + "?width=500", page: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p[1].replace(/ /g, "_")), what: p[2], credit: p[3] } : null;
+  if (/\(debris\)/.test(name)) return null;
+  const rocket = kindOf(name) === "rocket", p = (rocket ? ROCKETS : PICTURES).find(x => x[0].test(name));
+  return p ? { src: "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(p[1]) + "?width=500", page: "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p[1].replace(/ /g, "_")), what: p[2] + (rocket ? ". Only a used piece of a rocket like this is up there" : ""), credit: p[3] } : null;
 }
 // Signal at the ground, assuming the satellite sends equally in all directions and the antenna is a perfect, matched one that receives equally from all directions.
 const LIGHT = 299792.458; // km/s
