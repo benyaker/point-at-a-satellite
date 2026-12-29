@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Point at a satellite</title><style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#0b121b;color:#e9eff5;font:16px/1.45 system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit;background:#1b2836;border:1px solid #4a5f76;border-radius:6px;padding:10px 12px;min-height:44px}
+button.main{background:#ffd166;color:#1a1400;border-color:#ffd166;font-weight:650;width:100%}
+:focus-visible{outline:3px solid #6bb1f0;outline-offset:1px}
+#start{max-width:440px;margin:0 auto;padding:28px 20px}h1{font-size:26px;margin:0 0 8px;line-height:1.2}
+label{display:grid;gap:4px;margin:14px 0;font-size:14px;color:#b4c2cf}select{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{margin:0 0 14px}.two input{width:100%}
+.small{font-size:14px;color:#b4c2cf}.bad{color:#ffa397}
+#live{position:fixed;inset:0;overflow:hidden;background:#0b1626}
+video,canvas{position:absolute;inset:0;width:100%;height:100%}video{object-fit:cover}canvas{touch-action:none}
+.bar{position:absolute;left:0;right:0;background:rgba(8,14,22,.78);padding:10px 12px}
+#top{top:0;display:flex;gap:8px;padding-top:max(10px,env(safe-area-inset-top))}#top select{flex:1;min-width:0}
+#bottom{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#name{font-size:19px;font-weight:650;margin:0}#bottom p{margin:2px 0}
+#settings{position:absolute;inset:64px 10px auto;background:#121c28;border:1px solid #4a5f76;border-radius:8px;padding:12px;max-width:420px}#settings label{margin:6px 0}
+</style></head><body>
+<div id="start">
+<h1>Point at a satellite</h1>
+<p>Hold up your phone. The camera shows the sky, and this works out which satellites are where you're pointing.</p>
+<label>Your place<select id="city"><option value="gps">Use my location</option></select></label>
+<div class="two" id="typed" hidden><label>Latitude<input id="lat" inputmode="text"></label><label>Longitude<input id="lon" inputmode="text"></label></div>
+<label>Show<select id="group"><option value="visual">Brightest</option><option value="stations">Space stations</option><option value="weather">Weather</option><option value="amateur">Amateur radio</option></select></label>
+<button class="main" id="go">Start camera</button>
+<p id="problem" class="bad" role="alert"></p>
+<p class="small">Your location and camera picture stay on this phone. Never point your phone or eyes at the sun, and stop walking while you use this.</p>
+</div>
+<div id="live" hidden>
+<video id="video" playsinline muted autoplay></video><canvas id="sky" tabindex="0" role="img" aria-label="Sky view with satellite names. Drag or use the arrow keys to move the names."></canvas>
+<div class="bar" id="top"><select id="find" aria-label="Find a satellite"></select><button id="gear">Settings</button><button id="stop">Stop</button></div>
+<div id="settings" hidden>
+<p id="compass" class="small" style="margin:0 0 6px"></p>
+<p class="small" style="margin:0 0 6px"><b>Names in the wrong spot?</b> Drag them sideways until the moon label sits on the moon.</p>
+<label>Camera width: <span id="fovText"></span><input id="fov" type="range" min="40" max="100" value="66"></label>
+<button id="undo">Undo my adjustment</button></div>
+<div class="bar" id="bottom" aria-live="off"><p id="name"></p><p id="more"></p><p id="tip" class="small"></p></div>
+</div>
+<script src="core.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), canvas = $("sky"), g = canvas.getContext("2d"), video = $("video");
+const CITIES = [["New York", 40.71, -74.01], ["Boston", 42.36, -71.06], ["Washington DC", 38.91, -77.04], ["Miami", 25.76, -80.19], ["Chicago", 41.88, -87.63], ["Dallas", 32.78, -96.8], ["Denver", 39.74, -104.99], ["Los Angeles", 34.05, -118.24], ["Seattle", 47.61, -122.33], ["London", 51.51, -0.13]];
+const WORD = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"], compass = az => WORD[Math.round(az / 45) % 8];
+const plain = n => n.replace(/ R\/B.*$/, " (used rocket stage)").replace(/ DEB.*$/, " (debris)");
+let place = null, sats = [], sky = [], sun, moon, dark = false, running = false, target = "", age = 0;
+let sensor = null, northShift = null, blocked = false, manual = { az: 180, el: 35 }, nudge = 0, decl = 0, view = null;
+
+async function orbits(group) {
+  const key = "orbits-" + group; let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(key)); } catch { }
+  // CelesTrak updates every 2 hours and asks people not to download more often.
+  if (saved && Date.now() - saved.when < 7200000) return saved.text;
+  try {
+    const res = await fetch(`https://celestrak.org/NORAD/elements/gp.php?GROUP=${group}&FORMAT=TLE`), text = await res.text();
+    if (!res.ok || !parseTles(text).sats.length) throw new Error();
+    try { localStorage.setItem(key, JSON.stringify({ when: Date.now(), text })); } catch { }
+    return text;
+  } catch { if (saved) return saved.text; throw new Error("Couldn't load the satellite list. Check your connection and try again."); }
+}
+function locate() {
+  const c = $("city").value;
+  if (c === "typed") {
+    const lat = Number($("lat").value), lon = Number($("lon").value);
+    if (!$("lat").value.trim() || !$("lon").value.trim() || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) return Promise.reject(new Error("Type a latitude from -90 to 90 and a longitude from -180 to 180."));
+    return Promise.resolve({ lat, lon });
+  }
+  if (c !== "gps") return Promise.resolve({ lat: CITIES[c][1], lon: CITIES[c][2] });
+  return new Promise((ok, no) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), () => no(new Error("Your location wasn't shared. Pick a city instead.")), { timeout: 15000, maximumAge: 600000 }) : no(new Error("This browser can't share your location. Pick a city instead.")));
+}
+
+function onTurn(e) {
+  if (e.alpha === null || e.beta === null || e.gamma === null) return;
+  const absolute = e.type === "deviceorientationabsolute" || e.absolute === true;
+  if (sensor?.absolute && !absolute) return;
+  if (absolute) northShift = 0;
+  else if (Number.isFinite(e.webkitCompassHeading) && !(e.webkitCompassAccuracy < 0) && Math.abs(e.beta) < 45 && Math.abs(e.gamma) < 45) northShift = mod(e.webkitCompassHeading + e.alpha, 360); // iPhone: read the compass while the phone is fairly flat
+  sensor = { a: e.alpha, b: e.beta, c: e.gamma, absolute };
+}
+const screenAngle = () => screen.orientation?.angle ?? mod(window.orientation || 0, 360);
+function axes() {
+  if (!sensor) return turnAxes(lookAxes(manual.az, manual.el), 0);
+  return turnAxes(cameraAxes(sensor.a, sensor.b, sensor.c, screenAngle()), (northShift ?? 0) + decl + nudge);
+}
+
+$("go").onclick = async () => {
+  $("problem").textContent = ""; $("go").disabled = true; $("go").textContent = "Starting…";
+  // iPhones only show the motion question if it's asked first, straight from the tap.
+  const motion = typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission ? DeviceOrientationEvent.requestPermission().catch(() => "denied") : Promise.resolve("granted");
+  const camera = navigator.mediaDevices?.getUserMedia ? navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).catch(() => null) : Promise.resolve(null);
+  try {
+    const [where, text, moved, stream] = await Promise.all([locate(), orbits($("group").value), motion, camera]).catch(async e => { (await camera)?.getTracks().forEach(t => t.stop()); throw e; });
+    place = where; sats = parseTles(text).sats; sats.forEach(s => s.name = plain(s.name));
+    age = sats.map(s => Math.abs(Date.now() - s.epoch) / 86400000).sort((a, b) => a - b)[sats.length >> 1];
+    decl = declination(place.lat, place.lon, 1970 + Date.now() / 31556952000);
+    blocked = moved !== "granted"; sensor = null; northShift = null; nudge = 0; target = "";
+    if (moved === "granted") for (const t of ["deviceorientationabsolute", "deviceorientation"]) addEventListener(t, onTurn);
+    if (stream) { video.srcObject = stream; video.play().catch(() => { }); } video.hidden = !stream;
+    $("start").hidden = true; $("live").hidden = false; running = true; update(); choices(); loop();
+  } catch (e) { $("problem").textContent = e.message; }
+  $("go").disabled = false; $("go").textContent = "Start camera";
+};
+$("stop").onclick = () => {
+  running = false; video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null;
+  for (const t of ["deviceorientationabsolute", "deviceorientation"]) removeEventListener(t, onTurn);
+  $("live").hidden = true; $("settings").hidden = true; $("start").hidden = false;
+};
+
+function update() {
+  const now = Date.now(), sp = sunPosition(now); sun = direction(sp, now, place.lat, place.lon).v; moon = direction(moonPosition(now), now, place.lat, place.lon).v; dark = elOf(sun) < -6;
+  sky = [];
+  for (const s of sats) { const p = s.position(now); if (!p) continue; const d = direction(p, now, place.lat, place.lon); if (d.v[2] > 0) sky.push({ s, v: d.v, km: d.km, seen: dark && isSunlit(p, sp) }); }
+}
+function choices() {
+  const f = $("find"); if (document.activeElement === f) return;
+  f.replaceChildren(new Option(`Find one of ${sky.length} overhead`, ""), ...[...sky].sort((a, b) => b.seen - a.seen || b.v[2] - a.v[2]).map(x => new Option(`${x.s.name}, ${Math.round(elOf(x.v))}° up${x.seen ? ", may be visible" : ""}`, x.s.id)));
+  if (target && !sky.some(x => x.s.id === target)) target = ""; f.value = target;
+}
+$("find").onchange = e => { target = e.target.value; e.target.blur(); };
+
+function draw() {
+  const r = Math.min(3, devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
+  if (canvas.width !== Math.round(W * r) || canvas.height !== Math.round(H * r)) { canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); }
+  g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+  // The camera picture is stretched to cover the screen, so its scale sets how wide a degree is.
+  const vw = video.videoWidth || W, vh = video.videoHeight || H, scale = Math.max(W / vw, H / vh), f = Math.max(vw, vh) * scale / 2 / Math.tan($("fov").value / 2 * RAD);
+  const ax = axes(), at = v => { const d = dot(v, ax.fwd); return d < 0.05 ? null : [W / 2 + f * dot(v, ax.right) / d, H / 2 - f * dot(v, ax.up) / d]; };
+  view = { f, ax };
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const say = (t, x, y, font, color) => { g.font = font; g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.75)"; g.strokeText(t, x, y); g.fillStyle = color; g.fillText(t, x, y); };
+  g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.5; g.beginPath(); let on = false;
+  for (let z = 0; z <= 360; z += 3) { const c = at(vecOf(z, 0)); if (!c || Math.abs(c[0]) > 9999 || Math.abs(c[1]) > 9999) { on = false; continue; } on ? g.lineTo(...c) : g.moveTo(...c); on = true; } g.stroke();
+  for (let z = 0; z < 360; z += 45) { const c = at(vecOf(z, 0)); if (c) say(["N", "NE", "E", "SE", "S", "SW", "W", "NW"][z / 45], c[0], c[1] + 15, "600 17px system-ui", "#fff"); }
+  for (const [v, t, color] of [[sun, "Sun", "#ffe08a"], [moon, "Moon", "#dfe8f2"]]) { const c = v[2] > -0.01 && at(v); if (!c) continue; g.beginPath(); g.arc(...c, 14, 0, 7); g.strokeStyle = color; g.lineWidth = 2; g.stroke(); say(t, c[0], c[1] + 26, "15px system-ui", color); }
+
+  const cx = W / 2, cy = H / 2, boxes = [], near = [...sky].map(x => ({ ...x, off: angleBetween(x.v, ax.fwd) })).sort((a, b) => a.off - b.off);
+  for (const x of near) {
+    const c = at(x.v); if (!c || c[0] < -30 || c[0] > W + 30 || c[1] < -30 || c[1] > H + 30) continue;
+    const pick = x.s.id === target; g.beginPath(); g.arc(...c, pick ? 9 : 6, 0, 7); g.fillStyle = x.seen ? "#ffd166" : "#fff"; g.fill(); g.lineWidth = 2; g.strokeStyle = pick ? "#ffd166" : "rgba(0,0,0,.7)"; g.stroke();
+    g.font = "15px system-ui"; const w = g.measureText(x.s.name).width / 2 + 5, y = c[1] - 20, b = [c[0] - w, y - 10, c[0] + w, y + 10];
+    if (pick || !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) { boxes.push(b); say(x.s.name, c[0], y, "15px system-ui", x.seen ? "#ffd166" : "#fff"); }
+  }
+  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 34, 0, 7); g.stroke();
+
+  const goal = near.find(x => x.s.id === target);
+  if (goal && goal.off > 6) { // arrow around the target ring, showing which way to move
+    const a = Math.atan2(-dot(goal.v, ax.up), dot(goal.v, ax.right)); g.save(); g.translate(cx, cy); g.rotate(a); g.fillStyle = "#ffd166"; g.strokeStyle = "rgba(0,0,0,.7)"; g.beginPath(); g.moveTo(74, 0); g.lineTo(48, -15); g.lineTo(48, 15); g.closePath(); g.stroke(); g.fill(); g.restore();
+  }
+  tell(near, goal);
+}
+let told = 0;
+function tell(near, goal) {
+  if (Date.now() - told < 250) return; told = Date.now();
+  const facts = x => `${Math.round(elOf(x.v))}° up in the ${compass(azOf(x.v))}, ${Math.round(x.km).toLocaleString()} km away. ${x.seen ? "You may be able to see it." : dark ? "It's in Earth's shadow, so you won't see it." : "The sky is too bright to see it."}`;
+  const close = near.filter(x => x.off < 10);
+  if (goal && goal.off > 6) { $("name").textContent = `Follow the arrow to ${goal.s.name}`; $("more").textContent = `${Math.round(goal.off)}° to go. ` + facts(goal); }
+  else if (goal || close.length) { const x = goal || close[0], others = close.filter(o => o !== x).slice(0, 2).map(o => o.s.name); $("name").textContent = x.s.name; $("more").textContent = facts(x) + (others.length ? ` Also close: ${others.join(", ")}.` : ""); }
+  else { $("name").textContent = "Nothing from this list here"; $("more").textContent = `Move the ring around the sky, or choose one above.`; }
+  const flat = sensor && northShift === null;
+  $("tip").textContent = !sensor && blocked ? "Motion access is blocked. Allow motion sensors for this site and start again, or drag to look around." : !sensor ? "No motion sensor found. Drag the screen to look around." : flat ? "Hold the phone flat for a moment so it can read the compass, then lift it up." : age > 5 ? `The orbit data is ${Math.round(age)} days old, so names may be off.` : "Phone compasses can be 10° off or more. Fix it in Settings.";
+  $("compass").textContent = `Compass corrected by ${Math.abs(decl).toFixed(0)}° ${decl < 0 ? "west" : "east"} for your place. Your adjustment: ${Math.round((nudge + 540) % 360 - 180)}°.`;
+}
+let last = 0, listed = 0;
+function loop(t = 0) { if (!running) return; if (t - last > 200) { last = t; update(); } if (t - listed > 5000) { listed = t; choices(); } draw(); requestAnimationFrame(loop); }
+
+function move(dx, dy) { // pixels
+  const k = 1 / view.f / RAD, el = Math.max(0.3, Math.cos(elOf(view.ax.fwd) * RAD));
+  if (sensor) nudge = mod(nudge - dx * k / el, 360);
+  else { manual.az = mod(manual.az - dx * k / el, 360); manual.el = Math.max(-10, Math.min(90, manual.el + dy * k)); }
+}
+let drag = null;
+canvas.onpointerdown = e => { drag = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if (!drag) return; move(e.clientX - drag[0], e.clientY - drag[1]); drag = [e.clientX, e.clientY]; };
+canvas.onpointerup = canvas.onpointercancel = () => { drag = null; };
+canvas.onkeydown = e => { const m = { ArrowLeft: [40, 0], ArrowRight: [-40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (m) { e.preventDefault(); move(...m); } };
+$("gear").onclick = () => { $("settings").hidden = !$("settings").hidden; };
+$("undo").onclick = () => { nudge = 0; };
+$("fov").oninput = () => { $("fovText").textContent = $("fov").value + "°"; }; $("fov").oninput();
+$("city").append(...CITIES.map((c, i) => new Option(c[0], i)), new Option("Type it in", "typed"));
+$("city").onchange = () => { $("typed").hidden = $("city").value !== "typed"; };
+if (!isSecureContext) { $("problem").textContent = "The camera and compass only work on a secure (https) address."; }
+</script></body></html>
